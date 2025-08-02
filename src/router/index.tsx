@@ -1,0 +1,76 @@
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { isAuthenticated } from '../lib/auth'
+import ProtectedRoute from '../components/protected-route'
+import SignIn from '../features/auth/sign-in'
+import { UserRole } from '../lib/auth'
+import Unauthorized from '../features/unauthorized'
+import { AuthenticatedLayout } from '../components/layout/authenticated-layout'
+import Dashboard from '../features/dashboard'
+import { ProductsPage } from '../features/products'
+
+// Error pages
+import NotFoundError from '../features/errors/not-found-error'
+import UnauthorizedError from '../features/errors/unauthorized-error'
+import ForbiddenError from '../features/errors/forbidden'
+import GeneralError from '../features/errors/general-error'
+import MaintenanceError from '../features/errors/maintenance-error'
+
+export function AppRouter() {
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/auth/sign-in" element={<SignIn />} />
+      <Route path="/unauthorized" element={<Unauthorized />} />
+      
+      {/* Error pages */}
+      <Route path="/401" element={<UnauthorizedError />} />
+      <Route path="/403" element={<ForbiddenError />} />
+      <Route path="/404" element={<NotFoundError />} />
+      <Route path="/500" element={<GeneralError />} />
+      <Route path="/503" element={<MaintenanceError />} />
+      
+      {/* Redirect from root to dashboard or login */}
+      <Route 
+        path="/" 
+        element={<Navigate to={isAuthenticated() ? "/dashboard" : "/auth/sign-in"} replace />} 
+      />
+      
+      {/* Protected routes for all authenticated users */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AuthenticatedLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<div>User Profile (Coming Soon)</div>} />
+          
+          {/* Products routes */}
+          <Route path="/products/*" element={<ProductsPage />} />
+          <Route path="/products/groups" element={<div>Product Groups (Coming Soon)</div>} />
+          <Route path="/products/inventory-adjustment" element={<div>Inventory Adjustment (Coming Soon)</div>} />
+          
+          {/* Settings routes */}
+          <Route path="/settings" element={<div>Settings (Coming Soon)</div>} />
+          <Route path="/settings/account" element={<div>Account Settings (Coming Soon)</div>} />
+          <Route path="/settings/appearance" element={<div>Appearance Settings (Coming Soon)</div>} />
+          <Route path="/settings/notifications" element={<div>Notification Settings (Coming Soon)</div>} />
+          <Route path="/settings/display" element={<div>Display Settings (Coming Soon)</div>} />
+        </Route>
+      </Route>
+      
+      {/* Admin only routes */}
+      <Route element={<ProtectedRoute allowedRoles={UserRole.ADMIN} />}>
+        <Route element={<AuthenticatedLayout />}>
+          <Route path="/admin/*" element={<div>Admin Panel (Coming Soon)</div>} />
+        </Route>
+      </Route>
+      
+      {/* Manager routes */}
+      <Route element={<ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.MANAGER]} />}>
+        <Route element={<AuthenticatedLayout />}>
+          <Route path="/reports/*" element={<div>Reports (Coming Soon)</div>} />
+        </Route>
+      </Route>
+      
+      {/* Catch all route - redirect to 404 */}
+      <Route path="*" element={<Navigate to="/404" replace />} />
+    </Routes>
+  )
+}

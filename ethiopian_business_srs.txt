@@ -1,0 +1,394 @@
+
+Software Requirements Specification (SRS)
+For: Ethiopian Business Inventory & Sales Platform
+Prepared by: aymen a
+Date: 2025-07-27
+
+=======================================
+1. Introduction
+=======================================
+
+1.1 Purpose
+-----------
+The purpose of this document is to define the Software Requirements Specification (SRS) for a web-based inventory and sales management platform tailored to Ethiopian businesses. It will support enterprises of all sizes—from small shops to wholesalers, service providers, and online retailers—in managing their operations digitally.
+
+1.2 Scope
+---------
+The system will provide tools for managing:
+- Organizations
+- Users and roles
+- Products and product groups
+- Inventory tracking per location and variant
+- Orders, customers (B2C and B2B), and suppliers
+- Receipts and payment records
+- Support for local tax (e.g., VAT)
+- Multi-location management (e.g., shops, warehouses)
+- Sales agents and commission tracking
+- eCommerce storefronts per organization
+- Amharic and English interfaces
+
+1.3 Target Users
+----------------
+- Small business owners
+- Wholesalers and distributors
+- Sales agents and field representatives
+- Inventory managers
+- Online retailers
+- Administrators and accountants
+
+1.4 Definitions
+---------------
+- SKU: Stock Keeping Unit
+- POS: Point of Sale
+- VAT: Value Added Tax
+- Variant: A specific version of a product (e.g., Red Large T-Shirt)
+- B2B: Business-to-Business sales
+- B2C: Business-to-Consumer sales
+
+=======================================
+2. Overall Description
+=======================================
+
+2.1 Product Perspective
+-----------------------
+The platform will be developed as a web-based application using Ruby on Rails for the backend and React for the frontend. It is designed as a SaaS system where each business (organization) has its own secure data and can optionally operate an online storefront.
+
+2.2 Product Features
+--------------------
+- Multi-organization support
+- Role-based access control
+- Product catalog with optional variants
+- Inventory per variant and location
+- Order creation and management
+- Payment tracking (cash, card, Telebirr)
+- Receipt printing and invoice generation
+- Tax calculation for Ethiopian VAT
+- Localization in Amharic and English
+- Separate handling of B2C (retail customers) and B2B (business customers)
+- Sales agents management with commission tracking
+- eCommerce storefront with online ordering and checkout
+- Order tracking by sales channel (POS, online, agent)
+
+2.3 Business Environment
+------------------------
+Many Ethiopian businesses currently operate using paper or Excel. This system aims to introduce a user-friendly, offline-capable, affordable, and efficient way to digitize operations while complying with local business practices, tax reporting requirements, and supporting both in-person and online sales channels.
+
+=======================================
+3. Functional Requirements
+=======================================
+
+3.1 Organization Management
+---------------------------
+- Register new organizations
+- Assign users and roles to each organization
+
+3.2 User Authentication & Roles
+-------------------------------
+- User login/logout with secure password
+- Roles: Admin, Sales, Inventory Manager, Cashier, Agent
+
+3.3 Product & Inventory Management
+----------------------------------
+- Create product categories and product groups
+- Add products and variants (size, color, brand)
+- Assign inventory levels per location and variant
+- Define reorder levels
+
+3.4 Orders and Order Items
+--------------------------
+- Create and update customer or supplier orders
+- Add/remove items from orders
+- Apply discounts and calculate totals
+- Track orders by sales channel (POS, Online, Agent)
+- Support draft, confirmed, shipped, delivered, cancelled statuses
+
+3.5 Customers & Suppliers
+-------------------------
+- Create and manage retail (B2C) customers with loyalty programs
+- Create and manage business (B2B) customers with company details and credit terms
+- Create and manage supplier records
+
+3.6 Sales Agents Management
+---------------------------
+- Register agents working for organizations
+- Assign customers and orders to agents
+- Track agent sales performance and commissions
+
+3.7 Payments & Receipts
+-----------------------
+- Record payment method and amount
+- Track outstanding balances and credit limits
+- Generate printable receipts or invoices compliant with Ethiopian standards
+
+3.8 Locations
+-------------
+- Define location types (e.g., Warehouse, Retail)
+- Link inventory and sales to specific locations
+
+3.9 eCommerce Storefront
+------------------------
+- Public-facing product catalog with search and filters
+- Online shopping cart and checkout process
+- Guest checkout and registered user accounts
+- Integration with Ethiopian payment gateways (Telebirr, CBE Birr)
+- Email notifications and order tracking for online orders
+
+3.10 Localization & Compliance
+-----------------------------
+- Local tax handling (e.g., VAT support)
+- Amharic and English language support
+- Invoice and receipt formats compatible with Ethiopian tax authority requirements
+
+=======================================
+4. Non-Functional Requirements
+=======================================
+
+4.1 Performance
+---------------
+- Must support thousands of products, customers, and orders
+- Fast response times for data entry, reports, and online storefront
+
+4.2 Security
+------------
+- Secure password hashing and authentication
+- Organization data isolation and role-based access
+- Audit logs for critical actions and order changes
+
+4.3 Usability
+-------------
+- Responsive design for mobile and desktop devices
+- Simple workflows for sales, inventory, and online customers
+
+4.4 Availability
+----------------
+- Deployable on cloud or local servers
+- Offline support as a future enhancement
+
+=======================================
+5. Future Enhancements
+=======================================
+
+- Advanced product variant matrix and option types
+- Loyalty and referral programs for retail customers
+- Gamification features (sales leaderboards, rewards)
+- Advanced reporting and sales forecasting
+- Shift tracking and POS register audits
+- API for third-party integrations and mobile apps
+- Multi-language support beyond Amharic and English
+
+
+Software Requirements Specification (SRS)
+Project Name: Panda – Inventory, POS & E-Commerce System
+Prepared by: aymen a
+Date: 2025-07-29
+
+1. Introduction
+1.1 Purpose
+This document defines the software requirements for Panda, a unified inventory, POS, and e-commerce platform designed for Ethiopian businesses of all sizes—from shops to wholesalers and service providers. The system helps businesses manage their inventory, sales, customers, suppliers, and online presence, all in a localized and tax-compliant manner.
+
+1.2 Scope
+The system includes the following features:
+
+Multi-organization support (SaaS-style isolation)
+
+User and role management
+
+Products and grouped variants using variant_type and variant_options
+
+Inventory tracking per product and location
+
+B2C and B2B customer handling
+
+Order lifecycle management
+
+Sales agents and commission tracking
+
+eCommerce storefronts per organization
+
+VAT support and tax configurations
+
+Amharic & English interface
+
+1.3 Target Users
+Retailers and wholesalers
+
+Inventory managers
+
+Sales agents and field reps
+
+Online merchants
+
+Storefront staff (cashiers)
+
+Accountants and business owners
+
+2. Overall Description
+2.1 Product Perspective
+Built with Ruby on Rails (API backend) and React (frontend)
+
+Mobile-friendly web interface
+
+Hosted on cloud or local server
+
+Each business (organization) has its own isolated data
+
+Integrates eCommerce, POS, and inventory into one platform
+
+2.2 Key Features
+Role-based access control: Admin, Agent, Inventory Manager, Cashier, etc.
+
+Product catalog with variant summary (e.g. "Red L F")
+
+Product group options stored in JSON (variant_options)
+
+Inventory per location (warehouse, shop, etc.)
+
+B2B and B2C customers
+
+Agent-based sales with assignment
+
+Order management (POS, agent, online)
+
+Receipt generation and tax calculation
+
+Configurable eCommerce storefront
+
+Ethiopian tax (VAT) compliant
+
+3. Functional Requirements
+3.1 Organization Management
+Create new organizations (multi-tenant setup)
+
+Assign users to organizations with roles
+
+3.2 User Roles & Access
+Secure login/logout with hashed passwords
+
+Role assignment: Admin, Agent, Inventory Manager, Cashier
+
+Last login tracking and user status
+
+3.3 Products & Product Groups
+Create product groups with variant options (JSON)
+
+Add products with:
+
+SKU
+
+Description
+
+Variant summary (e.g. "Red L")
+
+Price and cost_price
+
+Manage categories with nested hierarchy
+
+3.4 Inventory Management
+Link inventory to locations and products
+
+Track stock quantity and reorder levels
+
+Multi-location inventory support
+
+Sales forecasts per product/location
+
+3.5 Customers & Agents
+Retail Customers (B2C) with loyalty points
+
+Business Customers (B2B) with TIN, contact name
+
+Agents with assigned customers and sales tracking
+
+Gamification entries for agent performance
+
+3.6 Orders & Order Items
+POS, B2B, eCommerce, and agent orders
+
+Track source channel (POS, Agent, Online)
+
+Discount handling and tax calculation
+
+Order statuses: Draft → Confirmed → Delivered/Cancelled
+
+3.7 Suppliers
+Store supplier contact and business details
+
+Associate purchases and supply chain orders
+
+3.8 Payments & Receipts
+Record payments (cash, card, Telebirr)
+
+Payment status tracking
+
+Receipt templates per organization/shop
+
+Printable and tax-compliant receipts
+
+3.9 Locations
+Define multiple locations per organization
+
+Types: warehouse, shop, depot, etc.
+
+Use for inventory tracking and order origin
+
+3.10 eCommerce
+Online storefront per organization
+
+Filter and search through product catalog
+
+Shopping cart and checkout (guest and registered)
+
+Payment via local gateways (Telebirr, CBE Birr)
+
+Order tracking and email notifications
+
+3.11 Tax & Compliance
+Configure tax rules per organization
+
+Mark tax settings as default or optional
+
+Generate invoices compliant with Ethiopian Revenue guidelines
+
+4. Non-Functional Requirements
+4.1 Performance
+Optimized queries for thousands of SKUs and orders
+
+Responsive storefront for fast page loads
+
+4.2 Security
+Role-based access enforcement
+
+Passwords stored securely
+
+Data segregation by organization
+
+Logs of critical changes
+
+4.3 Usability
+Intuitive UI for sales staff and admin
+
+Responsive design
+
+English and Amharic interfaces
+
+4.4 Availability & Hosting
+Cloud-ready deployment
+
+Local server support
+
+Future offline support (e.g., for shops without internet)
+
+5. Future Enhancements
+Advanced product variant matrix
+
+Customer referral program
+
+API for mobile POS & third-party apps
+
+POS register and shift tracking
+
+Cross-org sales reports
+
+Barcode scanning & printing
+
+Offline-first PWA frontend

@@ -52,6 +52,15 @@ export default function SignIn2() {
           </div>
           <UserAuthForm />
           <p className='text-muted-foreground px-8 text-center text-sm'>
+            Don't have an account?{' '}
+            <a
+              href='/sign-up'
+              className='hover:text-primary underline underline-offset-4 font-medium'
+            >
+              Create new account
+            </a>
+          </p>
+          <p className='text-muted-foreground px-8 text-center text-sm'>
             By clicking login, you agree to our{' '}
             <a
               href='/terms'

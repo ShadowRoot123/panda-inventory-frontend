@@ -1,0 +1,869 @@
+Updated Database Schema, API Endpoints and Data Formats
+===============================================================
+
+API BASE URL: /api/v1
+AUTHENTICATION: JWT Token (Bearer token in Authorization header)
+
+AUTHENTICATION ENDPOINTS:
+========================
+POST /api/v1/login
+  Request: { "email": "string", "password": "string" }
+  Response: { "token": "jwt_token_string" }
+  Status: 200 (success), 401 (unauthorized)
+
+DELETE /api/v1/logout
+  Response: 200 (success)
+
+GLOBAL ENDPOINTS:
+================
+GET /api/v1/carts
+POST /api/v1/carts
+GET /api/v1/carts/:id
+PUT /api/v1/carts/:id
+DELETE /api/v1/carts/:id
+
+GET /api/v1/retail_customers
+POST /api/v1/retail_customers
+GET /api/v1/retail_customers/:id
+PUT /api/v1/retail_customers/:id
+DELETE /api/v1/retail_customers/:id
+
+GET /api/v1/organizations
+POST /api/v1/organizations
+GET /api/v1/organizations/:id
+PUT /api/v1/organizations/:id
+DELETE /api/v1/organizations/:id
+
+ORGANIZATION-SCOPED ENDPOINTS:
+==============================
+All endpoints below are scoped under /api/v1/organizations/:organization_id/
+
+USERS:
+GET /users
+POST /users
+GET /users/:id
+PUT /users/:id
+DELETE /users/:id
+
+CATEGORIES:
+GET /categories
+POST /categories
+GET /categories/:id
+PUT /categories/:id
+DELETE /categories/:id
+
+PRODUCT_GROUPS:
+GET /product_groups
+POST /product_groups
+GET /product_groups/:id
+PUT /product_groups/:id
+DELETE /product_groups/:id
+
+PRODUCTS:
+GET /products
+POST /products
+GET /products/:id
+PUT /products/:id
+DELETE /products/:id
+
+LOCATIONS:
+GET /locations
+POST /locations
+GET /locations/:id
+PUT /locations/:id
+DELETE /locations/:id
+
+INVENTORIES:
+GET /inventories
+POST /inventories
+GET /inventories/:id
+PUT /inventories/:id
+DELETE /inventories/:id
+
+CUSTOMERS:
+GET /customers
+POST /customers
+GET /customers/:id
+PUT /customers/:id
+DELETE /customers/:id
+
+BUSINESS_CUSTOMERS:
+GET /business_customers
+POST /business_customers
+GET /business_customers/:id
+PUT /business_customers/:id
+DELETE /business_customers/:id
+
+SUPPLIERS:
+GET /suppliers
+POST /suppliers
+GET /suppliers/:id
+PUT /suppliers/:id
+DELETE /suppliers/:id
+
+AGENTS:
+GET /agents
+POST /agents
+GET /agents/:id
+PUT /agents/:id
+DELETE /agents/:id
+
+ORDERS:
+GET /orders
+POST /orders
+GET /orders/:id
+PUT /orders/:id
+DELETE /orders/:id
+
+ORDER_ITEMS (nested under orders):
+GET /orders/:order_id/order_items
+POST /orders/:order_id/order_items
+GET /orders/:order_id/order_items/:id
+PUT /orders/:order_id/order_items/:id
+DELETE /orders/:order_id/order_items/:id
+
+GAMIFICATION_ENTRIES:
+GET /gamification_entries
+POST /gamification_entries
+GET /gamification_entries/:id
+PUT /gamification_entries/:id
+DELETE /gamification_entries/:id
+
+PRODUCT_REVIEWS:
+GET /product_reviews
+POST /product_reviews
+GET /product_reviews/:id
+PUT /product_reviews/:id
+DELETE /product_reviews/:id
+
+PRICE_TIERS:
+GET /price_tiers
+POST /price_tiers
+GET /price_tiers/:id
+PUT /price_tiers/:id
+DELETE /price_tiers/:id
+
+PRODUCT_VARIANTS:
+GET /product_variants
+POST /product_variants
+GET /product_variants/:id
+PUT /product_variants/:id
+DELETE /product_variants/:id
+
+1. organizations
+---------------
+- id (PK)
+- name
+- created_at
+- updated_at
+
+2. users
+--------
+- id (PK)
+- name
+- email
+- password_hash
+- role
+- status
+- organization_id (FK)
+- last_login
+- created_at
+- updated_at
+
+3. categories
+-------------
+- id (PK)
+- name
+- parent_category_id (FK to categories, nullable)
+- organization_id (FK)
+- created_at
+- updated_at
+
+4. product_groups
+-----------------
+- id (PK)
+- name
+- description
+- image_uri
+- category_id (FK)
+- organization_id (FK)
+- variant_options (JSON)   // e.g. { "color": ["Red", "Blue"], "size": ["M", "L"] }
+- created_at
+- updated_at
+
+5. products
+-----------
+- id (PK)
+- name
+- description
+- sku
+- brand
+- size
+- unit
+- price
+- cost_price
+- image_uri
+- product_group_id (FK)
+- organization_id (FK)
+- variant_type (string)    // e.g. "Red L F"
+- created_at
+- updated_at
+
+6. customers
+------------
+- id (PK)
+- name
+- phone_number
+- email
+- address
+- loyalty_points
+- registered_at
+- organization_id (FK)
+- created_at
+- updated_at
+
+7. business_customers
+---------------------
+- id (PK)
+- company_name
+- contact_name
+- phone_number
+- email
+- address
+- tin_number
+- organization_id (FK)
+- created_at
+- updated_at
+
+8. agents
+---------
+- id (PK)
+- name
+- phone_number
+- region
+- organization_id (FK)
+- created_at
+- updated_at
+
+9. suppliers
+------------
+- id (PK)
+- name
+- contact_name
+- phone_number
+- email
+- address
+- organization_id (FK)
+- created_at
+- updated_at
+
+10. locations
+-------------
+- id (PK)
+- name
+- address
+- contact_number
+- location_type
+- organization_id (FK)
+- created_at
+- updated_at
+
+11. inventories
+---------------
+- id (PK)
+- product_id (FK)
+- location_id (FK)
+- organization_id (FK)
+- quantity
+- reorder_level
+- created_at
+- updated_at
+
+12. sales_channels
+------------------
+- id (PK)
+- name
+- organization_id (FK)
+- created_at
+- updated_at
+
+13. orders
+----------
+- id (PK)
+- order_type
+- customer_id (FK, nullable)
+- business_customer_id (FK, nullable)
+- supplier_id (FK, nullable)
+- agent_id (FK, nullable)
+- sales_channel_id (FK)
+- order_date
+- total_amount
+- discount
+- order_status
+- payment_status
+- notes
+- created_by_id (FK to users)
+- organization_id (FK)
+- created_at
+- updated_at
+
+14. order_items
+---------------
+- id (PK)
+- order_id (FK)
+- product_id (FK)
+- quantity
+- price_at_sale
+- cost_price_at_sale
+- discount
+- line_total
+- created_at
+- updated_at
+
+15. gamification_entries
+------------------------
+- id (PK)
+- agent_id (FK)
+- period_start
+- period_end
+- total_sales
+- rank
+- organization_id (FK)
+- created_at
+- updated_at
+
+16. price_tiers
+---------------
+- id (PK)
+- product_id (FK)
+- min_qty
+- max_qty
+- tier_price
+- organization_id (FK)
+- created_at
+- updated_at
+
+17. product_reviews
+-------------------
+- id (PK)
+- product_id (FK)
+- customer_id (FK)
+- rating
+- comment
+- organization_id (FK)
+- created_at
+- updated_at
+
+API DATA FORMATS:
+===============================================================
+
+1. ORGANIZATIONS
+---------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "organization": {
+    "name": "string"
+  }
+}
+
+2. USERS
+--------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "email": "string",
+  "role": "string",
+  "status": "string",
+  "organization_id": integer,
+  "last_login": "2024-01-01T00:00:00.000Z",
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "user": {
+    "name": "string",
+    "email": "string",
+    "password": "string",
+    "role": "string",
+    "status": "string"
+  }
+}
+
+3. CATEGORIES
+-------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "parent_category_id": integer,
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "category": {
+    "name": "string",
+    "parent_category_id": integer
+  }
+}
+
+4. PRODUCT_GROUPS
+-----------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "description": "string",
+  "image_uri": "string",
+  "category_id": integer,
+  "organization_id": integer,
+  "variant_options": {
+    "color": ["Red", "Blue"],
+    "size": ["M", "L"]
+  },
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "product_group": {
+    "name": "string",
+    "description": "string",
+    "image_uri": "string",
+    "category_id": integer,
+    "variant_options": {
+      "color": ["Red", "Blue"],
+      "size": ["M", "L"]
+    }
+  }
+}
+
+5. PRODUCTS
+-----------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "description": "string",
+  "sku": "string",
+  "brand": "string",
+  "size": "string",
+  "unit": "string",
+  "price": decimal,
+  "cost_price": decimal,
+  "image_uri": "string",
+  "variant_type": "string",
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z",
+  "product_group": {
+    "id": integer,
+    "name": "string",
+    "description": "string"
+  },
+  "organization": {
+    "id": integer,
+    "name": "string"
+  }
+}
+
+POST/PUT Request:
+{
+  "product": {
+    "name": "string",
+    "description": "string",
+    "sku": "string",
+    "brand": "string",
+    "size": "string",
+    "unit": "string",
+    "price": decimal,
+    "cost_price": decimal,
+    "image_uri": "string",
+    "variant_type": "string",
+    "product_group_id": integer
+  }
+}
+
+6. CUSTOMERS
+------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "phone_number": "string",
+  "email": "string",
+  "address": "string",
+  "loyalty_points": integer,
+  "registered_at": "2024-01-01T00:00:00.000Z",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "customer": {
+    "name": "string",
+    "phone_number": "string",
+    "email": "string",
+    "address": "string",
+    "loyalty_points": integer
+  }
+}
+
+7. BUSINESS_CUSTOMERS
+---------------------
+GET Response:
+{
+  "id": integer,
+  "company_name": "string",
+  "contact_name": "string",
+  "phone_number": "string",
+  "email": "string",
+  "address": "string",
+  "tin_number": "string",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "business_customer": {
+    "company_name": "string",
+    "contact_name": "string",
+    "phone_number": "string",
+    "email": "string",
+    "address": "string",
+    "tin_number": "string"
+  }
+}
+
+8. AGENTS
+---------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "phone_number": "string",
+  "region": "string",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "agent": {
+    "name": "string",
+    "phone_number": "string",
+    "region": "string"
+  }
+}
+
+9. SUPPLIERS
+------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "contact_name": "string",
+  "phone_number": "string",
+  "email": "string",
+  "address": "string",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "supplier": {
+    "name": "string",
+    "contact_name": "string",
+    "phone_number": "string",
+    "email": "string",
+    "address": "string"
+  }
+}
+
+10. LOCATIONS
+-------------
+GET Response:
+{
+  "id": integer,
+  "name": "string",
+  "address": "string",
+  "contact_number": "string",
+  "location_type": "string",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "location": {
+    "name": "string",
+    "address": "string",
+    "contact_number": "string",
+    "location_type": "string"
+  }
+}
+
+11. INVENTORIES
+---------------
+GET Response:
+{
+  "id": integer,
+  "quantity": integer,
+  "reorder_level": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z",
+  "product": {
+    "id": integer,
+    "name": "string",
+    "sku": "string",
+    "price": decimal
+  },
+  "location": {
+    "id": integer,
+    "name": "string",
+    "location_type": "string"
+  },
+  "organization": {
+    "id": integer,
+    "name": "string"
+  }
+}
+
+POST/PUT Request:
+{
+  "inventory": {
+    "product_id": integer,
+    "location_id": integer,
+    "quantity": integer,
+    "reorder_level": integer
+  }
+}
+
+12. ORDERS
+----------
+GET Response:
+{
+  "id": integer,
+  "order_type": "string",
+  "order_date": "2024-01-01T00:00:00.000Z",
+  "total_amount": decimal,
+  "discount": decimal,
+  "order_status": "string",
+  "payment_status": "string",
+  "notes": "string",
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z",
+  "customer": {
+    "id": integer,
+    "name": "string"
+  },
+  "supplier": {
+    "id": integer,
+    "name": "string"
+  },
+  "created_by_user": {
+    "id": integer,
+    "name": "string",
+    "email": "string"
+  },
+  "organization": {
+    "id": integer,
+    "name": "string"
+  },
+  "order_items": [
+    {
+      "id": integer,
+      "quantity": integer,
+      "price_at_sale": decimal,
+      "line_total": decimal
+    }
+  ]
+}
+
+POST/PUT Request:
+{
+  "order": {
+    "order_type": "string",
+    "customer_id": integer,
+    "business_customer_id": integer,
+    "supplier_id": integer,
+    "agent_id": integer,
+    "sales_channel_id": integer,
+    "order_date": "2024-01-01T00:00:00.000Z",
+    "total_amount": decimal,
+    "discount": decimal,
+    "order_status": "string",
+    "payment_status": "string",
+    "notes": "string"
+  }
+}
+
+13. ORDER_ITEMS
+---------------
+GET Response:
+{
+  "id": integer,
+  "order_id": integer,
+  "product_id": integer,
+  "quantity": integer,
+  "price_at_sale": decimal,
+  "cost_price_at_sale": decimal,
+  "discount": decimal,
+  "line_total": decimal,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "order_item": {
+    "product_id": integer,
+    "quantity": integer,
+    "price_at_sale": decimal,
+    "cost_price_at_sale": decimal,
+    "discount": decimal,
+    "line_total": decimal
+  }
+}
+
+14. GAMIFICATION_ENTRIES
+------------------------
+GET Response:
+{
+  "id": integer,
+  "agent_id": integer,
+  "period_start": "2024-01-01T00:00:00.000Z",
+  "period_end": "2024-01-01T00:00:00.000Z",
+  "total_sales": decimal,
+  "rank": integer,
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "gamification_entry": {
+    "agent_id": integer,
+    "period_start": "2024-01-01T00:00:00.000Z",
+    "period_end": "2024-01-01T00:00:00.000Z",
+    "total_sales": decimal,
+    "rank": integer
+  }
+}
+
+15. PRICE_TIERS
+---------------
+GET Response:
+{
+  "id": integer,
+  "product_id": integer,
+  "min_qty": integer,
+  "max_qty": integer,
+  "tier_price": decimal,
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "price_tier": {
+    "product_id": integer,
+    "min_qty": integer,
+    "max_qty": integer,
+    "tier_price": decimal
+  }
+}
+
+16. PRODUCT_REVIEWS
+-------------------
+GET Response:
+{
+  "id": integer,
+  "product_id": integer,
+  "customer_id": integer,
+  "rating": integer,
+  "comment": "string",
+  "organization_id": integer,
+  "created_at": "2024-01-01T00:00:00.000Z",
+  "updated_at": "2024-01-01T00:00:00.000Z"
+}
+
+POST/PUT Request:
+{
+  "product_review": {
+    "product_id": integer,
+    "customer_id": integer,
+    "rating": integer,
+    "comment": "string"
+  }
+}
+
+ERROR RESPONSES:
+===============
+All endpoints return consistent error formats:
+
+400 Bad Request:
+{
+  "error": "Bad Request",
+  "message": "Invalid parameters"
+}
+
+401 Unauthorized:
+{
+  "error": "Unauthorized",
+  "message": "Invalid or missing authentication token"
+}
+
+404 Not Found:
+{
+  "error": "Not Found",
+  "message": "Resource not found"
+}
+
+422 Unprocessable Entity:
+{
+  "error": "Unprocessable Entity",
+  "message": "Validation failed",
+  "details": {
+    "field_name": ["error message"]
+  }
+}
+
+500 Internal Server Error:
+{
+  "error": "Internal Server Error",
+  "message": "Something went wrong"
+}
+
+NOTES:
+======
+- All timestamps are in ISO 8601 format (UTC)
+- All monetary values are decimal numbers with 2 decimal places
+- Organization scoping is enforced - users can only access data within their organization
+- JWT tokens must be included in Authorization header: "Bearer <token>"
+- All POST/PUT requests should include Content-Type: application/json header
+- List endpoints support pagination (implementation details may vary)
+- Nested resources (like order_items under orders) follow RESTful conventions

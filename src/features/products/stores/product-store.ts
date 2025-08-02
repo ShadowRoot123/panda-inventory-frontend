@@ -1,0 +1,253 @@
+import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import ProductService from '@/services/product-service';
+import type { Product, CreateProductRequest, UpdateProductRequest, ProductFilters, ProductsResponse } from '@/types/product';
+
+interface ProductState {
+  // State
+  products: Product[];
+  currentProduct: Product | null;
+  isLoading: boolean;
+  isCreating: boolean;
+  isUpdating: boolean;
+  isDeleting: boolean;
+  error: string | null;
+  filters: ProductFilters;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
+  selectedProducts: string[];
+
+  // Actions
+  fetchProducts: (filters?: ProductFilters) => Promise<void>;
+  fetchProduct: (id: string) => Promise<void>;
+  createProduct: (data: CreateProductRequest) => Promise<Product | null>;
+  updateProduct: (id: string, data: UpdateProductRequest) => Promise<Product | null>;
+  deleteProduct: (id: string) => Promise<void>;
+  bulkDeleteProducts: (ids: string[]) => Promise<void>;
+  searchProducts: (query: string) => Promise<void>;
+  setFilters: (filters: ProductFilters) => void;
+  setCurrentProduct: (product: Product | null) => void;
+  setSelectedProducts: (ids: string[]) => void;
+  toggleProductSelection: (id: string) => void;
+  selectAllProducts: () => void;
+  clearSelection: () => void;
+  clearError: () => void;
+  reset: () => void;
+}
+
+const initialState = {
+  products: [],
+  currentProduct: null,
+  isLoading: false,
+  isCreating: false,
+  isUpdating: false,
+  isDeleting: false,
+  error: null,
+  filters: {
+    page: 1,
+    limit: 10,
+  },
+  pagination: {
+    page: 1,
+    limit: 10,
+    total: 0,
+    total_pages: 0,
+  },
+  selectedProducts: [],
+};
+
+export const useProductStore = create<ProductState>()(
+  devtools(
+    (set, get) => ({
+      ...initialState,
+
+      fetchProducts: async (filters?: ProductFilters) => {
+        set({ isLoading: true, error: null });
+        try {
+          const currentFilters = { ...get().filters, ...filters };
+          const response: ProductsResponse = await ProductService.getProducts(currentFilters);
+          
+          set({
+            products: response.products,
+            filters: currentFilters,
+            pagination: {
+              page: response.page,
+              limit: response.limit,
+              total: response.total,
+              total_pages: response.total_pages,
+            },
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to fetch products',
+            isLoading: false,
+          });
+        }
+      },
+
+      fetchProduct: async (id: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          const product = await ProductService.getProduct(id);
+          set({
+            currentProduct: product,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to fetch product',
+            isLoading: false,
+          });
+        }
+      },
+
+      createProduct: async (data: CreateProductRequest) => {
+        set({ isCreating: true, error: null });
+        try {
+          const product = await ProductService.createProduct(data);
+          set((state) => ({
+            products: [product, ...state.products],
+            isCreating: false,
+          }));
+          return product;
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to create product',
+            isCreating: false,
+          });
+          return null;
+        }
+      },
+
+      updateProduct: async (id: string, data: UpdateProductRequest) => {
+        set({ isUpdating: true, error: null });
+        try {
+          const updatedProduct = await ProductService.updateProduct(id, data);
+          set((state) => ({
+            products: state.products.map((p) => (p.id === id ? updatedProduct : p)),
+            currentProduct: state.currentProduct?.id === id ? updatedProduct : state.currentProduct,
+            isUpdating: false,
+          }));
+          return updatedProduct;
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to update product',
+            isUpdating: false,
+          });
+          return null;
+        }
+      },
+
+      deleteProduct: async (id: string) => {
+        set({ isDeleting: true, error: null });
+        try {
+          await ProductService.deleteProduct(id);
+          set((state) => ({
+            products: state.products.filter((p) => p.id !== id),
+            currentProduct: state.currentProduct?.id === id ? null : state.currentProduct,
+            selectedProducts: state.selectedProducts.filter((selectedId) => selectedId !== id),
+            isDeleting: false,
+          }));
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to delete product',
+            isDeleting: false,
+          });
+        }
+      },
+
+      bulkDeleteProducts: async (ids: string[]) => {
+        set({ isDeleting: true, error: null });
+        try {
+          await ProductService.bulkDelete(ids);
+          set((state) => ({
+            products: state.products.filter((p) => !ids.includes(p.id)),
+            selectedProducts: [],
+            isDeleting: false,
+          }));
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to delete products',
+            isDeleting: false,
+          });
+        }
+      },
+
+      searchProducts: async (query: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          const products = await ProductService.searchProducts(query);
+          set({
+            products,
+            isLoading: false,
+          });
+        } catch (error: any) {
+          set({
+            error: error.message || 'Failed to search products',
+            isLoading: false,
+          });
+        }
+      },
+
+      setFilters: (filters: ProductFilters) => {
+        set((state) => ({
+          filters: { ...state.filters, ...filters },
+        }));
+      },
+
+      setCurrentProduct: (product: Product | null) => {
+        set({ currentProduct: product });
+      },
+
+      setSelectedProducts: (ids: string[]) => {
+        set({ selectedProducts: ids });
+      },
+
+      toggleProductSelection: (id: string) => {
+        set((state) => ({
+          selectedProducts: state.selectedProducts.includes(id)
+            ? state.selectedProducts.filter((selectedId) => selectedId !== id)
+            : [...state.selectedProducts, id],
+        }));
+      },
+
+      selectAllProducts: () => {
+        set((state) => ({
+          selectedProducts: state.products.map((p) => p.id),
+        }));
+      },
+
+      clearSelection: () => {
+        set({ selectedProducts: [] });
+      },
+
+      clearError: () => {
+        set({ error: null });
+      },
+
+      reset: () => {
+        set(initialState);
+      },
+    }),
+    {
+      name: 'product-store',
+    }
+  )
+);
+
+// Selector hooks
+export const useProducts = () => useProductStore((state) => state.products);
+export const useCurrentProduct = () => useProductStore((state) => state.currentProduct);
+export const useProductLoading = () => useProductStore((state) => state.isLoading);
+export const useProductCreating = () => useProductStore((state) => state.isCreating);
+export const useProductUpdating = () => useProductStore((state) => state.isUpdating);
+export const useProductDeleting = () => useProductStore((state) => state.isDeleting);
+export const useProductError = () => useProductStore((state) => state.error);
+export const useProductFilters = () => useProductStore((state) => state.filters);
+export const useProductPagination = () => useProductStore((state) => state.pagination);
+export const useSelectedProducts = () => useProductStore((state) => state.selectedProducts);

@@ -1,30 +1,39 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { getUserInfo } from '@/lib/auth';
-import AuthService from '@/services/auth-service';
+import { Header } from '@/components/layout/header';
+import { Main } from '@/components/layout/main';
+import { useUser, useOrganization, useAuthStore } from '@/features/auth/stores';
 import { useNavigate } from 'react-router-dom';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const userInfo = getUserInfo();
+  const user = useUser();
+  const organization = useOrganization();
+  const { logout } = useAuthStore();
 
   const handleLogout = () => {
-    AuthService.logout();
+    logout();
     navigate('/auth/sign-in');
   };
 
   return (
-    <div className="container mx-auto py-10">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <Button variant="outline" onClick={handleLogout}>Logout</Button>
-      </div>
+    <>
+      <Header>
+        <div className="flex justify-between items-center w-full">
+          <h1 className="text-2xl font-semibold">Dashboard</h1>
+          <Button variant="outline" onClick={handleLogout}>Logout</Button>
+        </div>
+      </Header>
+      <Main className="container mx-auto">
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Welcome, {userInfo?.email}</CardTitle>
-            <CardDescription>Role: {userInfo?.role}</CardDescription>
+            <CardTitle>Welcome, {user?.name || user?.email}</CardTitle>
+            <CardDescription>Role: {user?.role}</CardDescription>
+            {organization && (
+              <CardDescription>Organization: {organization.name}</CardDescription>
+            )}
           </CardHeader>
           <CardContent>
             <p>This is a protected dashboard page that requires authentication.</p>
@@ -34,7 +43,7 @@ export default function Dashboard() {
           </CardFooter>
         </Card>
 
-        {userInfo?.role === 'admin' && (
+        {user?.role === 'admin' && (
           <Card>
             <CardHeader>
               <CardTitle>Admin Panel</CardTitle>
@@ -49,7 +58,7 @@ export default function Dashboard() {
           </Card>
         )}
 
-        {(userInfo?.role === 'admin' || userInfo?.role === 'manager') && (
+        {(user?.role === 'admin' || user?.role === 'manager') && (
           <Card>
             <CardHeader>
               <CardTitle>Reports</CardTitle>
@@ -64,6 +73,7 @@ export default function Dashboard() {
           </Card>
         )}
       </div>
-    </div>
+      </Main>
+    </>
   );
 }

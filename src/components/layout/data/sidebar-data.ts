@@ -1,9 +1,9 @@
 import {
   IconLayoutDashboard,
-  IconUser,
+  IconPackage,
+  IconPackages,
+  IconAdjustments,
   IconSettings,
-  IconReportAnalytics,
-  IconShield,
 } from '@tabler/icons-react'
 import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
@@ -14,13 +14,13 @@ const userInfo = getUserInfo()
 
 export const sidebarData: SidebarData = {
   user: {
-    name: userInfo?.email?.split('@')[0] || 'User',
+    name: userInfo?.name || userInfo?.email?.split('@')[0] || 'User',
     email: userInfo?.email || 'user@example.com',
     avatar: '/avatars/default.jpg',
   },
   teams: [
     {
-      name: 'Panda App',
+      name: 'Panda Inventory',
       logo: Command,
       plan: 'React + Vite',
     },
@@ -35,25 +35,23 @@ export const sidebarData: SidebarData = {
           icon: IconLayoutDashboard,
         },
         {
-          title: 'Profile',
-          url: '/profile',
-          icon: IconUser,
+          title: 'Products',
+          icon: IconPackages,
+          items: [
+            {
+              title: 'Product',
+              url: '/products',
+            },
+            {
+              title: 'Product Groups',
+              url: '/products/groups',
+            },
+            {
+              title: 'Inventory Adjustment',
+              url: '/products/inventory-adjustment',
+            },
+          ],
         },
-        {
-          title: 'Admin',
-          url: '/admin',
-          icon: IconShield,
-        },
-        {
-          title: 'Reports',
-          url: '/reports',
-          icon: IconReportAnalytics,
-        },
-      ],
-    },
-    {
-      title: 'Settings',
-      items: [
         {
           title: 'Settings',
           url: '/settings',

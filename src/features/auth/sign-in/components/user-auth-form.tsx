@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-import AuthService from '@/services/auth-service'
+import { useAuthStore } from '../../stores/auth-store'
 import { useNavigate } from 'react-router-dom'
 
 type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
@@ -36,7 +36,7 @@ const formSchema = z.object({
 })
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
-  const [isLoading, setIsLoading] = useState(false)
+  const { login, isLoading, error, clearError } = useAuthStore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,27 +47,18 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   })
 
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true);
-    setError(null);
+    clearError();
     
     try {
-      await AuthService.login({
-        email: data.email,
-        password: data.password,
-      });
+      await login(data.email, data.password);
       
       // Redirect to dashboard on successful login
       navigate('/dashboard');
     } catch (err: any) {
       console.error('Login error:', err);
-      setError(
-        err.response?.data?.message ||
-        'Login failed. Please check your credentials and try again.'
-      );
-      setIsLoading(false);
+      // Error is already handled by the store
     }
   }
 

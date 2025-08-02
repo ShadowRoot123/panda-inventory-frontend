@@ -2,7 +2,7 @@ import { forwardRef, useState } from 'react'
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input, type InputProps } from '@/components/ui/input'
+import { Input,type InputProps } from '@/components/ui/input'
 
 export interface PasswordInputProps extends Omit<InputProps, 'type'> {}
 

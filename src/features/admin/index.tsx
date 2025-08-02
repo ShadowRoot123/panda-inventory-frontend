@@ -16,7 +16,7 @@ export default function AdminPanel() {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const response = await UserService.getAll();
+        const response = await UserService.getAllUsers();
         setUsers(response);
       } catch (err: any) {
         console.error('Error fetching users:', err);
