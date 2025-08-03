@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,6 +15,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import {
   useProductStore,
@@ -24,8 +32,10 @@ import {
   useProductLoading,
   useProductError,
 } from '../stores/product-store';
+import { useInventoryStore, useLocations } from '../../inventory/stores/inventory-store';
 import type { CreateProductRequest, UpdateProductRequest } from '@/types/product';
-import { IconArrowLeft, IconDeviceFloppy } from '@tabler/icons-react';
+import type { CreateInventoryRequest } from '@/types/inventory';
+import { IconArrowLeft, IconDeviceFloppy, IconPackage } from '@tabler/icons-react';
 
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
@@ -39,6 +49,19 @@ const productSchema = z.object({
   image_uri: z.string().url().optional().or(z.literal('')),
   product_group_id: z.string().optional(),
   variant_type: z.string().optional(),
+  // Inventory fields
+  create_inventory: z.boolean().default(false),
+  location_id: z.string().optional(),
+  initial_quantity: z.number().min(0, 'Quantity must be non-negative').optional(),
+  reorder_level: z.number().min(0, 'Reorder level must be non-negative').optional(),
+}).refine((data) => {
+  if (data.create_inventory) {
+    return data.location_id && data.initial_quantity !== undefined;
+  }
+  return true;
+}, {
+  message: 'Location and initial quantity are required when creating inventory',
+  path: ['location_id'],
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -51,12 +74,14 @@ export default function ProductForm({ mode }: ProductFormProps) {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
+  const [createInventoryEnabled, setCreateInventoryEnabled] = useState(false);
 
   const currentProduct = useCurrentProduct();
   const isCreating = useProductCreating();
   const isUpdating = useProductUpdating();
   const isLoading = useProductLoading();
   const error = useProductError();
+  const locations = useLocations();
 
   const {
     fetchProduct,
@@ -65,6 +90,11 @@ export default function ProductForm({ mode }: ProductFormProps) {
     setCurrentProduct,
     clearError,
   } = useProductStore();
+
+  const {
+    fetchLocations,
+    createInventory,
+  } = useInventoryStore();
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
@@ -80,6 +110,10 @@ export default function ProductForm({ mode }: ProductFormProps) {
       image_uri: '',
       product_group_id: '',
       variant_type: '',
+      create_inventory: false,
+      location_id: '',
+      initial_quantity: 0,
+      reorder_level: 0,
     },
   });
 
@@ -87,10 +121,14 @@ export default function ProductForm({ mode }: ProductFormProps) {
     if (mode === 'edit' && id) {
       fetchProduct(id);
     }
+    // Fetch locations for inventory creation
+    fetchLocations();
+    
     return () => {
       setCurrentProduct(null);
+      clearError();
     };
-  }, [mode, id, fetchProduct, setCurrentProduct]);
+  }, [mode, id, fetchProduct, setCurrentProduct, clearError, fetchLocations]);
 
   useEffect(() => {
     if (mode === 'edit' && currentProduct) {
@@ -118,27 +156,71 @@ export default function ProductForm({ mode }: ProductFormProps) {
   }, [error, toast, clearError]);
 
   const onSubmit = async (data: ProductFormData) => {
-    const payload = {
-      ...data,
-      product_group_id: data.product_group_id?.trim() === '' ? undefined : data.product_group_id,
-    };
-  
     try {
+      let productId: string;
+      
       if (mode === 'create') {
-        const product = await createProduct(payload as CreateProductRequest);
-        if (product) {
-          toast.success('Product created successfully');
-          navigate('/products');
+        const productData: CreateProductRequest = {
+          name: data.name,
+          description: data.description || undefined,
+          sku: data.sku,
+          brand: data.brand || undefined,
+          size: data.size || undefined,
+          unit: data.unit,
+          price: data.price,
+          cost_price: data.cost_price,
+          image_uri: data.image_uri || undefined,
+          product_group_id: data.product_group_id?.trim() === '' ? undefined : data.product_group_id,
+          variant_type: data.variant_type || undefined,
+        };
+        const createdProduct = await createProduct(productData);
+        productId = createdProduct.id;
+        
+        // Create inventory if enabled
+        if (data.create_inventory && data.location_id && data.initial_quantity !== undefined) {
+          const inventoryData: CreateInventoryRequest = {
+            product_id: productId,
+            location_id: data.location_id,
+            quantity: data.initial_quantity,
+            reorder_level: data.reorder_level || 0,
+            unit_cost: data.cost_price,
+          };
+          await createInventory(inventoryData);
         }
+        
+        toast({
+          title: 'Success',
+          description: data.create_inventory 
+            ? 'Product and inventory created successfully'
+            : 'Product created successfully',
+        });
       } else if (mode === 'edit' && id) {
-        const product = await updateProduct(id, payload as UpdateProductRequest);
-        if (product) {
-          toast.success('Product updated successfully');
-          navigate('/products');
-        }
+        const productData: UpdateProductRequest = {
+          name: data.name,
+          description: data.description || undefined,
+          sku: data.sku,
+          brand: data.brand || undefined,
+          size: data.size || undefined,
+          unit: data.unit,
+          price: data.price,
+          cost_price: data.cost_price,
+          image_uri: data.image_uri || undefined,
+          product_group_id: data.product_group_id?.trim() === '' ? undefined : data.product_group_id,
+          variant_type: data.variant_type || undefined,
+        };
+        await updateProduct(id, productData);
+        toast({
+          title: 'Success',
+          description: 'Product updated successfully',
+        });
       }
+      navigate('/products');
     } catch (error) {
-      console.error('Form submission error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to save product',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -341,7 +423,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
                 name="product_group_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Product Group ID *</FormLabel>
+                    <FormLabel>Product Group ID</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter product group ID" {...field} />
                     </FormControl>
@@ -350,16 +432,121 @@ export default function ProductForm({ mode }: ProductFormProps) {
                 )}
               />
 
+              {mode === 'create' && (
+                <>
+                  <div className="col-span-full">
+                    <FormField
+                      control={form.control}
+                      name="create_inventory"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={(checked) => {
+                                field.onChange(checked);
+                                setCreateInventoryEnabled(!!checked);
+                              }}
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel>
+                              Create initial inventory
+                            </FormLabel>
+                            <p className="text-sm text-muted-foreground">
+                              Add this product to a location with initial stock
+                            </p>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {createInventoryEnabled && (
+                    <>
+                      <FormField
+                        control={form.control}
+                        name="location_id"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Location *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select a location" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {locations.map((location) => (
+                                  <SelectItem key={location.id} value={location.id}>
+                                    {location.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="initial_quantity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Initial Quantity *</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="reorder_level"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Reorder Level</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+
               <div className="flex items-center space-x-4">
                 <Button type="submit" disabled={isSubmitting}>
-                  <IconDeviceFloppy className="mr-2 h-4 w-4" />
+                  {createInventoryEnabled ? (
+                    <IconPackage className="mr-2 h-4 w-4" />
+                  ) : (
+                    <IconDeviceFloppy className="mr-2 h-4 w-4" />
+                  )}
                   {isSubmitting
-                    ? mode === 'create'
-                      ? 'Creating...'
-                      : 'Updating...'
-                    : mode === 'create'
-                    ? 'Create Product'
-                    : 'Update Product'}
+                     ? mode === 'create'
+                       ? (createInventoryEnabled ? 'Creating Product & Inventory...' : 'Creating Product...')
+                       : 'Updating Product...'
+                     : mode === 'create'
+                     ? (createInventoryEnabled ? 'Create Product & Inventory' : 'Create Product')
+                     : 'Update Product'}
                 </Button>
                 <Button
                   type="button"

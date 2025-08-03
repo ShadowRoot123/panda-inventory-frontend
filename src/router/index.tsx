@@ -14,12 +14,25 @@ import {
   ProductGroupDetailPage,
 } from '../features/product-groups'
 
+// Inventory pages
+import InventoryPage from '../pages/inventory/inventory'
+import InventoryFormPage from '../pages/inventory/inventory-form'
+import InventoryAdjustmentsPage from '../pages/inventory/inventory-adjustments'
+import InventoryAdjustmentFormPage from '../pages/inventory/inventory-adjustment-form'
+import InventoryAdjustmentDetailsPage from '../pages/inventory/inventory-adjustment-details'
+import InventoryAdjustmentDraftsPage from '../pages/inventory/inventory-adjustment-drafts'
+import LocationsPage from '../pages/inventory/locations'
+import LocationFormPage from '../pages/inventory/location-form'
+
 // Error pages
 import NotFoundError from '../features/errors/not-found-error'
 import UnauthorizedError from '../features/errors/unauthorized-error'
 import ForbiddenError from '../features/errors/forbidden'
 import GeneralError from '../features/errors/general-error'
 import MaintenanceError from '../features/errors/maintenance-error'
+
+// Settings
+import Settings from '../features/settings'
 
 export function AppRouter() {
   return (
@@ -49,7 +62,6 @@ export function AppRouter() {
           
           {/* Products routes */}
           <Route path="/products/*" element={<ProductsPage />} />
-          <Route path="/products/inventory-adjustment" element={<div>Inventory Adjustment (Coming Soon)</div>} />
           
           {/* Product Groups routes */}
           <Route path="/product-groups" element={<ProductGroupsPage />} />
@@ -57,8 +69,25 @@ export function AppRouter() {
           <Route path="/product-groups/:id" element={<ProductGroupDetailPage />} />
           <Route path="/product-groups/:id/edit" element={<EditProductGroupPage />} />
           
+          {/* Inventory routes */}
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/inventory/new" element={<InventoryFormPage />} />
+          <Route path="/inventory/:id/edit" element={<InventoryFormPage />} />
+          
+          {/* Inventory Adjustments routes */}
+          <Route path="/inventory/adjustments" element={<InventoryAdjustmentsPage />} />
+          <Route path="/inventory/adjustments/drafts" element={<InventoryAdjustmentDraftsPage />} />
+          <Route path="/inventory/adjustments/new" element={<InventoryAdjustmentFormPage />} />
+          <Route path="/inventory/adjustments/:id" element={<InventoryAdjustmentDetailsPage />} />
+          <Route path="/inventory/adjustments/:id/edit" element={<InventoryAdjustmentFormPage />} />
+          
+          {/* Locations routes */}
+          <Route path="/inventory/locations" element={<LocationsPage />} />
+          <Route path="/inventory/locations/new" element={<LocationFormPage />} />
+          <Route path="/inventory/locations/:id/edit" element={<LocationFormPage />} />
+          
           {/* Settings routes */}
-          <Route path="/settings" element={<div>Settings (Coming Soon)</div>} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/settings/account" element={<div>Account Settings (Coming Soon)</div>} />
           <Route path="/settings/appearance" element={<div>Appearance Settings (Coming Soon)</div>} />
           <Route path="/settings/notifications" element={<div>Notification Settings (Coming Soon)</div>} />

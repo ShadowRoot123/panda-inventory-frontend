@@ -1,8 +1,8 @@
 import Cookies from 'js-cookie'
 import { Outlet } from 'react-router-dom'
-import { cn } from '@/lib/utils'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { Header } from './header'
 
 interface Props {
   children?: React.ReactNode
@@ -13,19 +13,11 @@ export function AuthenticatedLayout({ children }: Props) {
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar />
-      <div
-        id='content'
-        className={cn(
-          'ml-auto w-full max-w-full',
-          'peer-data-[state=collapsed]:w-[calc(100%-var(--sidebar-width-icon)-1rem)]',
-          'peer-data-[state=expanded]:w-[calc(100%-var(--sidebar-width))]',
-          'sm:transition-[width] sm:duration-200 sm:ease-linear',
-          'flex h-svh flex-col',
-          'group-data-[scroll-locked=1]/body:h-full',
-          'has-[main.fixed-main]:group-data-[scroll-locked=1]/body:h-svh'
-        )}
-      >
-        {children ? children : <Outlet />}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <Header />
+        <main className="flex-1 overflow-y-auto">
+          {children ? children :<Outlet />}
+        </main>
       </div>
     </SidebarProvider>
   )

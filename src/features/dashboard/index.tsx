@@ -1,7 +1,5 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Header } from '@/components/layout/header';
-import { Main } from '@/components/layout/main';
 import { useUser, useOrganization, useAuthStore } from '@/features/auth/stores';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,15 +15,12 @@ export default function Dashboard() {
   };
 
   return (
-    <>
-      <Header>
-        <div className="flex justify-between items-center w-full">
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <Button variant="outline" onClick={handleLogout}>Logout</Button>
-        </div>
-      </Header>
-      <Main className="container mx-auto">
-
+    <div className="container mx-auto px-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <Button variant="outline" onClick={handleLogout}>Logout</Button>
+      </div>
+      
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
@@ -73,7 +68,6 @@ export default function Dashboard() {
           </Card>
         )}
       </div>
-      </Main>
-    </>
+    </div>
   );
 }

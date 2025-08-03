@@ -4,15 +4,17 @@ import {
   IconPackages,
   IconAdjustments,
   IconSettings,
+  IconMapPin,
 } from '@tabler/icons-react'
 import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
 import { getUserInfo } from '@/lib/auth'
+import { getTranslation, type Language } from '@/lib/translations'
 
 // Get user info from token for dynamic user data
 const userInfo = getUserInfo()
 
-export const sidebarData: SidebarData = {
+export const getSidebarData = (language: Language): SidebarData => ({
   user: {
     name: userInfo?.name || userInfo?.email?.split('@')[0] || 'User',
     email: userInfo?.email || 'user@example.com',
@@ -30,12 +32,12 @@ export const sidebarData: SidebarData = {
       title: 'Main',
       items: [
         {
-          title: 'Dashboard',
+          title: getTranslation(language, 'dashboard'),
           url: '/dashboard',
           icon: IconLayoutDashboard,
         },
         {
-          title: 'Products',
+          title: getTranslation(language, 'products'),
           icon: IconPackages,
           items: [
             {
@@ -46,18 +48,35 @@ export const sidebarData: SidebarData = {
               title: 'Product Groups',
               url: '/product-groups',
             },
+          ],
+        },
+        {
+          title: getTranslation(language, 'inventory'),
+          icon: IconAdjustments,
+          items: [
             {
-              title: 'Inventory Adjustment',
-              url: '/products/inventory-adjustment',
+              title: getTranslation(language, 'inventory'),
+              url: '/inventory',
+            },
+            {
+              title: 'Adjustments',
+              url: '/inventory/adjustments',
+            },
+            {
+              title: 'Locations',
+              url: '/inventory/locations',
             },
           ],
         },
         {
-          title: 'Settings',
+          title: getTranslation(language, 'settings'),
           url: '/settings',
           icon: IconSettings,
         },
       ],
     },
   ],
-}
+})
+
+// For backward compatibility, export a default English version
+export const sidebarData: SidebarData = getSidebarData('en')

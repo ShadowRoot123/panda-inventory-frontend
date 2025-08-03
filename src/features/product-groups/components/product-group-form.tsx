@@ -72,7 +72,7 @@ export default function ProductGroupForm({ mode, productGroupId }: ProductGroupF
       description: '',
       image_uri: '',
       category_id: '',
-      variant_options: [],
+      variant_options: [{ key: '', values: [''] }], // Default to one empty variant option
     },
   });
 
