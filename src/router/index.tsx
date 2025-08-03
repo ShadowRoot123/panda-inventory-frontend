@@ -7,6 +7,12 @@ import Unauthorized from '../features/unauthorized'
 import { AuthenticatedLayout } from '../components/layout/authenticated-layout'
 import Dashboard from '../features/dashboard'
 import { ProductsPage } from '../features/products'
+import {
+  ProductGroupsPage,
+  CreateProductGroupPage,
+  EditProductGroupPage,
+  ProductGroupDetailPage,
+} from '../features/product-groups'
 
 // Error pages
 import NotFoundError from '../features/errors/not-found-error'
@@ -43,8 +49,13 @@ export function AppRouter() {
           
           {/* Products routes */}
           <Route path="/products/*" element={<ProductsPage />} />
-          <Route path="/products/groups" element={<div>Product Groups (Coming Soon)</div>} />
           <Route path="/products/inventory-adjustment" element={<div>Inventory Adjustment (Coming Soon)</div>} />
+          
+          {/* Product Groups routes */}
+          <Route path="/product-groups" element={<ProductGroupsPage />} />
+          <Route path="/product-groups/new" element={<CreateProductGroupPage />} />
+          <Route path="/product-groups/:id" element={<ProductGroupDetailPage />} />
+          <Route path="/product-groups/:id/edit" element={<EditProductGroupPage />} />
           
           {/* Settings routes */}
           <Route path="/settings" element={<div>Settings (Coming Soon)</div>} />

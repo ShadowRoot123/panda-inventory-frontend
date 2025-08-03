@@ -80,6 +80,14 @@ export default function ProductsList() {
   }, [fetchProducts]);
 
   useEffect(() => {
+    console.log('Products data:', products);
+    console.log('Products type:', typeof products);
+    console.log('Products length:', products?.length);
+    console.log('Is loading:', isLoading);
+    console.log('Error:', error);
+  }, [products, isLoading, error]);
+
+  useEffect(() => {
     if (error) {
       toast.error('Error', error);
       clearError();
@@ -122,7 +130,7 @@ export default function ProductsList() {
   };
 
   const handleSelectAll = () => {
-    if (selectedProducts.length === products.length) {
+    if (selectedProducts.length === products?.length && (products?.length || 0) > 0) {
       clearSelection();
     } else {
       selectAllProducts();
@@ -190,7 +198,7 @@ export default function ProductsList() {
                 <TableRow>
                   <TableHead className="w-12">
                     <Checkbox
-                      checked={selectedProducts.length === products.length && products.length > 0}
+                      checked={selectedProducts?.length === products?.length && (products?.length || 0) > 0}
                       onCheckedChange={handleSelectAll}
                     />
                   </TableHead>
@@ -204,7 +212,7 @@ export default function ProductsList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.map((product) => (
+                {products?.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell>
                       <Checkbox
@@ -278,7 +286,7 @@ export default function ProductsList() {
             </Table>
           )}
 
-          {products.length === 0 && !isLoading && (
+          {products?.length === 0 && !isLoading && (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <div className="text-muted-foreground mb-2">No products found</div>
               <Button onClick={() => navigate('/products/new')}>

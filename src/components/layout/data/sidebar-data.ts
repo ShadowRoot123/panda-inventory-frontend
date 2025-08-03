@@ -44,7 +44,7 @@ export const sidebarData: SidebarData = {
             },
             {
               title: 'Product Groups',
-              url: '/products/groups',
+              url: '/product-groups',
             },
             {
               title: 'Inventory Adjustment',

@@ -37,7 +37,7 @@ const productSchema = z.object({
   price: z.number().min(0, 'Price must be a positive number'),
   cost_price: z.number().min(0, 'Cost price must be a positive number'),
   image_uri: z.string().url().optional().or(z.literal('')),
-  product_group_id: z.string().min(1, 'Product group is required'),
+  product_group_id: z.string().optional(),
   variant_type: z.string().optional(),
 });
 
@@ -118,15 +118,20 @@ export default function ProductForm({ mode }: ProductFormProps) {
   }, [error, toast, clearError]);
 
   const onSubmit = async (data: ProductFormData) => {
+    const payload = {
+      ...data,
+      product_group_id: data.product_group_id?.trim() === '' ? undefined : data.product_group_id,
+    };
+  
     try {
       if (mode === 'create') {
-        const product = await createProduct(data as CreateProductRequest);
+        const product = await createProduct(payload as CreateProductRequest);
         if (product) {
           toast.success('Product created successfully');
           navigate('/products');
         }
       } else if (mode === 'edit' && id) {
-        const product = await updateProduct(id, data as UpdateProductRequest);
+        const product = await updateProduct(id, payload as UpdateProductRequest);
         if (product) {
           toast.success('Product updated successfully');
           navigate('/products');

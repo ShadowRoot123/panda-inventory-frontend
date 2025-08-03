@@ -2,15 +2,24 @@ import ApiService from './api-service';
 import { useAuthStore } from '@/features/auth/stores/auth-store';
 import type { Product, CreateProductRequest, UpdateProductRequest, ProductFilters, ProductsResponse } from '@/types/product';
 
-class ProductService extends ApiService<Product> {
-  constructor() {
-    super('/products');
+class ProductService {
+  private getEndpoint(): string {
+    const organization = useAuthStore.getState().organization;
+    if (!organization) {
+      throw new Error('No organization found. Please ensure you are logged in.');
+    }
+    return `/organizations/${organization.id}/products`;
+  }
+
+  private getApiService(): ApiService<Product> {
+    return new ApiService<Product>(this.getEndpoint());
   }
 
   // Get products with filters and pagination
   async getProducts(filters?: ProductFilters): Promise<ProductsResponse> {
     try {
-      const response = await this.custom<ProductsResponse>('get', '', filters);
+      const apiService = this.getApiService();
+      const response = await apiService.custom<ProductsResponse>('get', '', filters);
       return response;
     } catch (error) {
       throw error;
@@ -20,7 +29,8 @@ class ProductService extends ApiService<Product> {
   // Get all products (simple list)
   async getAllProducts(): Promise<Product[]> {
     try {
-      return await this.getAll();
+      const apiService = this.getApiService();
+      return await apiService.getAll();
     } catch (error) {
       throw error;
     }
@@ -29,7 +39,8 @@ class ProductService extends ApiService<Product> {
   // Get product by ID
   async getProduct(id: string): Promise<Product> {
     try {
-      return await this.getById(id);
+      const apiService = this.getApiService();
+      return await apiService.getById(id);
     } catch (error) {
       throw error;
     }
@@ -38,7 +49,8 @@ class ProductService extends ApiService<Product> {
   // Create new product
   async createProduct(data: CreateProductRequest): Promise<Product> {
     try {
-      return await this.create(data as Omit<Product, 'id'>);
+      const apiService = this.getApiService();
+      return await apiService.create(data as Omit<Product, 'id'>);
     } catch (error) {
       throw error;
     }
@@ -47,7 +59,8 @@ class ProductService extends ApiService<Product> {
   // Update product
   async updateProduct(id: string, data: UpdateProductRequest): Promise<Product> {
     try {
-      return await this.update(id, data);
+      const apiService = this.getApiService();
+      return await apiService.update(id, data);
     } catch (error) {
       throw error;
     }
@@ -56,7 +69,8 @@ class ProductService extends ApiService<Product> {
   // Delete product
   async deleteProduct(id: string): Promise<void> {
     try {
-      await this.delete(id);
+      const apiService = this.getApiService();
+      await apiService.delete(id);
     } catch (error) {
       throw error;
     }
@@ -65,7 +79,8 @@ class ProductService extends ApiService<Product> {
   // Search products
   async searchProducts(query: string): Promise<Product[]> {
     try {
-      const response = await this.custom<Product[]>('get', '/search', { q: query });
+      const apiService = this.getApiService();
+      const response = await apiService.custom<Product[]>('get', '/search', { q: query });
       return response;
     } catch (error) {
       throw error;
@@ -75,7 +90,8 @@ class ProductService extends ApiService<Product> {
   // Get products by group
   async getProductsByGroup(groupId: string): Promise<Product[]> {
     try {
-      const response = await this.custom<Product[]>('get', `/group/${groupId}`);
+      const apiService = this.getApiService();
+      const response = await apiService.custom<Product[]>('get', `/group/${groupId}`);
       return response;
     } catch (error) {
       throw error;
@@ -85,7 +101,8 @@ class ProductService extends ApiService<Product> {
   // Bulk operations
   async bulkDelete(ids: string[]): Promise<void> {
     try {
-      await this.custom<void>('post', '/bulk-delete', { ids });
+      const apiService = this.getApiService();
+      await apiService.custom<void>('post', '/bulk-delete', { ids });
     } catch (error) {
       throw error;
     }
@@ -93,7 +110,8 @@ class ProductService extends ApiService<Product> {
 
   async bulkUpdate(updates: Array<{ id: string; data: UpdateProductRequest }>): Promise<Product[]> {
     try {
-      const response = await this.custom<Product[]>('post', '/bulk-update', { updates });
+      const apiService = this.getApiService();
+      const response = await apiService.custom<Product[]>('post', '/bulk-update', { updates });
       return response;
     } catch (error) {
       throw error;

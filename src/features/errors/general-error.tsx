@@ -1,3 +1,4 @@
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -10,14 +11,32 @@ export default function GeneralError({
   className,
   minimal = false,
 }: GeneralErrorProps) {
-  const navigate = useNavigate()
+  // Safe navigation hook that handles cases outside router context
+  let navigate: ReturnType<typeof useNavigate> | null = null
+  
+  try {
+    navigate = useNavigate()
+  } catch (error) {
+    // Component is rendered outside router context
+    navigate = null
+  }
   
   const handleGoBack = () => {
-    window.history.back()
+    if (navigate) {
+      window.history.back()
+    } else {
+      // Fallback when outside router context
+      window.location.href = '/'
+    }
   }
   
   const handleGoHome = () => {
-    navigate('/')
+    if (navigate) {
+      navigate('/')
+    } else {
+      // Fallback when outside router context
+      window.location.href = '/'
+    }
   }
   
   return (

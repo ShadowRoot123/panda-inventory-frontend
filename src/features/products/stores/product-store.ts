@@ -69,20 +69,50 @@ export const useProductStore = create<ProductState>()(
         set({ isLoading: true, error: null });
         try {
           const currentFilters = { ...get().filters, ...filters };
-          const response: ProductsResponse = await ProductService.getProducts(currentFilters);
+          console.log('Fetching products with filters:', currentFilters);
+          
+          const response = await ProductService.getProducts(currentFilters);
+          console.log('API Response:', response);
+          
+          // Check if response is an array (direct products) or an object (ProductsResponse)
+          let products: Product[];
+          let pagination = {
+            page: currentFilters.page || 1,
+            limit: currentFilters.limit || 10,
+            total: 0,
+            total_pages: 1,
+          };
+          
+          if (Array.isArray(response)) {
+            // API returns products array directly
+            products = response;
+            pagination.total = products.length;
+            console.log('Products from array response:', products);
+          } else {
+            // API returns ProductsResponse object
+            products = response.products || [];
+            pagination = {
+              page: response.page || pagination.page,
+              limit: response.limit || pagination.limit,
+              total: response.total || products.length,
+              total_pages: response.total_pages || 1,
+            };
+            console.log('Products from object response:', products);
+          }
+          
+          console.log('Final products array:', products);
+          console.log('Products length:', products.length);
           
           set({
-            products: response.products,
+            products: products,
             filters: currentFilters,
-            pagination: {
-              page: response.page,
-              limit: response.limit,
-              total: response.total,
-              total_pages: response.total_pages,
-            },
+            pagination: pagination,
             isLoading: false,
           });
+          
+          console.log('Store updated, current products:', get().products);
         } catch (error: any) {
+          console.error('Error fetching products:', error);
           set({
             error: error.message || 'Failed to fetch products',
             isLoading: false,

@@ -75,3 +75,35 @@ export interface ProductsResponse {
   limit: number;
   total_pages: number;
 }
+
+// Product Group types
+export interface CreateProductGroupRequest {
+  name: string;
+  description?: string;
+  image_uri?: string;
+  category_id: string;
+  variant_options?: Record<string, string[]>;
+}
+
+export interface UpdateProductGroupRequest {
+  name?: string;
+  description?: string;
+  image_uri?: string;
+  category_id?: string;
+  variant_options?: Record<string, string[]>;
+}
+
+export interface ProductGroupFilters {
+  search?: string;
+  category_id?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ProductGroupsResponse {
+  product_groups: ProductGroup[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
