@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useUser, useOrganization, useAuthStore } from '@/features/auth/stores';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { Overview } from '@/components/overview';
 import { 
   BarChart3, 
   Package, 
@@ -150,6 +151,22 @@ export default function Dashboard() {
               </Card>
             );
           })}
+        </div>
+
+        {/* Overview Chart */}
+        <div className="mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <BarChart3 className="h-5 w-5" />
+                <span>Revenue Overview</span>
+              </CardTitle>
+              <CardDescription>Monthly revenue for the current year</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Overview />
+            </CardContent>
+          </Card>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
