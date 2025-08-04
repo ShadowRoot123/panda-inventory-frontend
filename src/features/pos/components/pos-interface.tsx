@@ -64,7 +64,7 @@ export function POSInterface() {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          product.sku?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = !selectedCategory || product.product_group_id?.toString() === selectedCategory;
-    return matchesSearch && matchesCategory && product.quantity_in_stock > 0;
+    return matchesSearch && matchesCategory;
   });
 
   const handleAddToCart = (product: any) => {
@@ -152,7 +152,7 @@ export function POSInterface() {
                           <div className="flex justify-between items-center">
                             <span className="font-bold text-lg">{formatCurrency(product.price)}</span>
                             <Badge variant="secondary" className="text-xs">
-                              
+                              In Stock
                             </Badge>
                           </div>
                           <Button size="sm" className="w-full">

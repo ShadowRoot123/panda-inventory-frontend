@@ -3,7 +3,7 @@ export interface Location {
   name: string;
   address: string;
   contact_number: string;
-  location_type: string;
+  location_type: 'warehouse' | 'shop' | 'both';
   organization_id: string;
   created_at: string;
   updated_at: string;
@@ -24,7 +24,7 @@ export interface Inventory {
   location: {
     id: string;
     name: string;
-    location_type: string;
+    location_type: 'warehouse' | 'shop' | 'both';
   };
   organization: {
     id: string;
@@ -132,19 +132,19 @@ export interface CreateLocationRequest {
   name: string;
   address: string;
   contact_number: string;
-  location_type: string;
+  location_type: 'warehouse' | 'shop' | 'both';
 }
 
 export interface UpdateLocationRequest {
   name?: string;
   address?: string;
   contact_number?: string;
-  location_type?: string;
+  location_type?: 'warehouse' | 'shop' | 'both';
 }
 
 export interface LocationFilters {
   search?: string;
-  location_type?: string;
+  location_type?: 'warehouse' | 'shop' | 'both';
   page?: number;
   limit?: number;
 }

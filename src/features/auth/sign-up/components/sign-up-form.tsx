@@ -15,13 +15,19 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-import AuthService from '@/services/auth-service'
+import { AuthService } from '@/services/auth-service'
 import { useNavigate } from 'react-router-dom'
 
 type SignUpFormProps = HTMLAttributes<HTMLFormElement>
 
 const formSchema = z
   .object({
+    organizationName: z
+      .string()
+      .min(1, { message: 'Please enter your organization name' }),
+    name: z
+      .string()
+      .min(1, { message: 'Please enter your name' }),
     email: z
       .string()
       .min(1, { message: 'Please enter your email' })
@@ -47,6 +53,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      organizationName: '',
+      name: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -61,11 +69,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     setError(null);
     
     try {
-      await AuthService.register({
-        email: data.email,
-        password: data.password,
-        password_confirmation: data.confirmPassword
-      });
+      await AuthService.register(
+        { name: data.organizationName }, // organizationData
+        { 
+          name: data.name,
+          email: data.email,
+          password: data.password
+        }, // userData
+        {} // locationData (optional)
+      );
       
       // Redirect to sign-in page after successful registration
       navigate('/auth/sign-in', { 
@@ -88,6 +100,32 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         className={cn('grid gap-3', className)}
         {...props}
       >
+        <FormField
+          control={form.control}
+          name='organizationName'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Organization Name</FormLabel>
+              <FormControl>
+                <Input placeholder='Your Company Name' {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name='name'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Full Name</FormLabel>
+              <FormControl>
+                <Input placeholder='John Doe' {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name='email'

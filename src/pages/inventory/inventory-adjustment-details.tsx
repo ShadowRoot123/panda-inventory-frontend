@@ -19,11 +19,8 @@ export default function InventoryAdjustmentDetailsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Inventory Adjustment Details"
-        description="View and manage inventory adjustment information"
-      />
-      <InventoryAdjustmentDetails adjustmentId={id} />
+      
+      <InventoryAdjustmentDetails />
     </div>
   );
 }

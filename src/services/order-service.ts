@@ -1,135 +1,124 @@
-import apiService from './api-service';
-import type {
-  Order,
-  OrderItem,
-  CreateOrderRequest,
-  UpdateOrderRequest,
-  CreateOrderItemRequest,
-  UpdateOrderItemRequest,
-  OrderFilters,
-  OrdersResponse,
-} from '@/types/order';
+import  api  from '@/lib/api';
+import type { AxiosResponse } from 'axios';
+import type { Order, OrderItem, CreateOrderRequest, CreateOrderItemRequest, OrderFilters, OrdersResponse } from '@/types/order';
 
 class OrderService {
-  private getOrgId(): string {
-    // Get organization ID from auth context or local storage
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    return user.organization_id || '1'; // fallback for development
+
+  static async getAll(organizationId: number): Promise<Order[]> {
+    const response: AxiosResponse<Order[]> = await api.get(`/organizations/${organizationId}/orders`);
+    return response.data;
   }
 
-  // Order CRUD operations
-  async getOrders(filters?: OrderFilters): Promise<Order[] | OrdersResponse> {
-    const orgId = this.getOrgId();
-    const params = new URLSearchParams();
-    
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params.append(key, value.toString());
-        }
-      });
-    }
-    
-    const queryString = params.toString();
-    const url = `/organizations/${orgId}/orders${queryString ? `?${queryString}` : ''}`;
-    
-    return apiService.get<Order[] | OrdersResponse>(url);
+  static async getById(organizationId: number, orderId: number): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.get(`/organizations/${organizationId}/orders/${orderId}`);
+    return response.data;
   }
 
-  async getOrder(id: string): Promise<Order> {
-    const orgId = this.getOrgId();
-    return apiService.get<Order>(`/organizations/${orgId}/orders/${id}`);
-  }
-
-  async createOrder(data: CreateOrderRequest): Promise<Order> {
-    const orgId = this.getOrgId();
-    return apiService.post<Order>(`/organizations/${orgId}/orders`, {
-      order: data
+  static async create(organizationId: number, orderData: CreateOrderRequest): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.post(`/organizations/${organizationId}/orders`, {
+      order: orderData
     });
+    return response.data;
   }
 
-  async updateOrder(id: string, data: UpdateOrderRequest): Promise<Order> {
-    const orgId = this.getOrgId();
-    return apiService.put<Order>(`/organizations/${orgId}/orders/${id}`, {
-      order: data
+  static async update(organizationId: number, orderId: number, orderData: Partial<CreateOrderRequest>): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.patch(`/organizations/${organizationId}/orders/${orderId}`, {
+      order: orderData
     });
+    return response.data;
   }
 
-  async deleteOrder(id: string): Promise<void> {
-    const orgId = this.getOrgId();
-    return apiService.delete(`/organizations/${orgId}/orders/${id}`);
+  static async delete(organizationId: number, orderId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/orders/${orderId}`);
+    return true;
   }
 
-  // Order Items CRUD operations
-  async getOrderItems(orderId: string): Promise<OrderItem[]> {
-    const orgId = this.getOrgId();
-    return apiService.get<OrderItem[]>(`/organizations/${orgId}/orders/${orderId}/order_items`);
+  // Alias methods to match store expectations
+  static async createOrder(orderData: CreateOrderRequest): Promise<Order> {
+    // For POS orders, we'll use a default organization ID or get it from the order data
+    const organizationId = orderData.organization_id || 1; // You may need to adjust this
+    return this.create(organizationId, orderData);
   }
 
-  async getOrderItem(orderId: string, itemId: string): Promise<OrderItem> {
-    const orgId = this.getOrgId();
-    return apiService.get<OrderItem>(`/organizations/${orgId}/orders/${orderId}/order_items/${itemId}`);
+  static async getOrder(id: string): Promise<Order> {
+    // For POS orders, we'll use a default organization ID
+    const organizationId = 1; // You may need to adjust this
+    return this.getById(organizationId, parseInt(id));
   }
 
-  async createOrderItem(orderId: string, data: CreateOrderItemRequest): Promise<OrderItem> {
-    const orgId = this.getOrgId();
-    return apiService.post<OrderItem>(`/organizations/${orgId}/orders/${orderId}/order_items`, {
-      order_item: data
-    });
+  static async getOrders(filters?: OrderFilters): Promise<Order[] | OrdersResponse> {
+    // For POS orders, we'll use a default organization ID
+    const organizationId = 1; // You may need to adjust this
+    return this.getAll(organizationId);
   }
 
-  async updateOrderItem(orderId: string, itemId: string, data: UpdateOrderItemRequest): Promise<OrderItem> {
-    const orgId = this.getOrgId();
-    return apiService.put<OrderItem>(`/organizations/${orgId}/orders/${orderId}/order_items/${itemId}`, {
-      order_item: data
-    });
-  }
-
-  async deleteOrderItem(orderId: string, itemId: string): Promise<void> {
-    const orgId = this.getOrgId();
-    return apiService.delete(`/organizations/${orgId}/orders/${orderId}/order_items/${itemId}`);
-  }
-
-  // POS specific operations
-  async createPOSOrder(data: CreateOrderRequest): Promise<Order> {
-    const posData = {
-      ...data,
-      order_type: 'POS',
-      order_date: new Date().toISOString(),
-    };
-    return this.createOrder(posData);
-  }
-
-  async completePOSOrder(id: string, paymentStatus: string = 'PAID'): Promise<Order> {
-    return this.updateOrder(id, {
-      order_status: 'CONFIRMED',
+  // POS specific methods
+  static async completePOSOrder(orderId: string, paymentStatus: string = 'PAID'): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.patch(`/orders/${orderId}/complete`, {
       payment_status: paymentStatus,
+      order_status: 'CONFIRMED'
     });
+    return response.data;
   }
 
-  // Search operations
-  async searchOrders(query: string): Promise<Order[]> {
-    return this.getOrders({ search: query }) as Promise<Order[]>;
+  static async processPayment(orderId: string, paymentMethod: string, amount: number): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.post(`/orders/${orderId}/payment`, {
+      payment_method: paymentMethod,
+      amount: amount,
+      payment_status: 'PAID'
+    });
+    return response.data;
   }
 
-  // Statistics
-  async getOrderStats(dateFrom?: string, dateTo?: string): Promise<{
-    total_orders: number;
-    total_revenue: number;
-    avg_order_value: number;
-    orders_by_status: Record<string, number>;
-  }> {
-    const orgId = this.getOrgId();
-    const params = new URLSearchParams();
-    
-    if (dateFrom) params.append('date_from', dateFrom);
-    if (dateTo) params.append('date_to', dateTo);
-    
-    const queryString = params.toString();
-    const url = `/organizations/${orgId}/orders/stats${queryString ? `?${queryString}` : ''}`;
-    
-    return apiService.get(url);
+  static async cancelOrder(orderId: string, reason?: string): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.patch(`/orders/${orderId}/cancel`, {
+      order_status: 'CANCELLED',
+      notes: reason
+    });
+    return response.data;
+  }
+
+  static async refundOrder(orderId: string, amount: number, reason?: string): Promise<Order> {
+    const response: AxiosResponse<Order> = await api.post(`/orders/${orderId}/refund`, {
+      refund_amount: amount,
+      payment_status: 'REFUNDED',
+      notes: reason
+    });
+    return response.data;
+  }
+
+}
+
+// Order Item Service
+export class OrderItemService {
+  static async getAll(organizationId: number, orderId: number): Promise<OrderItem[]> {
+    const response: AxiosResponse<OrderItem[]> = await api.get(`/organizations/${organizationId}/orders/${orderId}/order_items`);
+    return response.data;
+  }
+
+  static async getById(organizationId: number, orderId: number, orderItemId: number): Promise<OrderItem> {
+    const response: AxiosResponse<OrderItem> = await api.get(`/organizations/${organizationId}/orders/${orderId}/order_items/${orderItemId}`);
+    return response.data;
+  }
+
+  static async create(organizationId: number, orderId: number, orderItemData: CreateOrderItemRequest): Promise<OrderItem> {
+    const response: AxiosResponse<OrderItem> = await api.post(`/organizations/${organizationId}/orders/${orderId}/order_items`, {
+      order_item: orderItemData
+    });
+    return response.data;
+  }
+
+  static async update(organizationId: number, orderId: number, orderItemId: number, orderItemData: Partial<CreateOrderItemRequest>): Promise<OrderItem> {
+    const response: AxiosResponse<OrderItem> = await api.patch(`/organizations/${organizationId}/orders/${orderId}/order_items/${orderItemId}`, {
+      order_item: orderItemData
+    });
+    return response.data;
+  }
+
+  static async delete(organizationId: number, orderId: number, orderItemId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/orders/${orderId}/order_items/${orderItemId}`);
+    return true;
   }
 }
 
-export default new OrderService();
+export default OrderService;

@@ -44,9 +44,12 @@ interface OrderState {
   clearCart: () => void;
   calculateCartTotal: () => number;
   
-  // POS specific
+  // POS specific operations
   createPOSOrder: (customerInfo?: any) => Promise<Order | null>;
   completePOSOrder: (orderId: string, paymentStatus?: string) => Promise<Order | null>;
+  processPayment: (orderId: string, paymentMethod: string, amount: number) => Promise<Order | null>;
+  cancelOrder: (orderId: string, reason?: string) => Promise<Order | null>;
+  refundOrder: (orderId: string, amount: number, reason?: string) => Promise<Order | null>;
   
   // Utility
   setFilters: (filters: OrderFilters) => void;
@@ -312,7 +315,83 @@ export const useOrderStore = create<OrderState>()(devtools(
     },
 
     completePOSOrder: async (orderId: string, paymentStatus: string = 'PAID') => {
-      return await OrderService.completePOSOrder(orderId, paymentStatus);
+      try {
+        set({ isUpdating: true, error: null });
+        const order = await OrderService.completePOSOrder(orderId, paymentStatus);
+        
+        // Update the order in the orders list if it exists
+        const { orders } = get();
+        const updatedOrders = orders.map(o => o.id.toString() === orderId ? order : o);
+        set({ orders: updatedOrders, isUpdating: false });
+        
+        return order;
+      } catch (error: any) {
+        set({ 
+          error: error.message || 'Failed to complete order',
+          isUpdating: false 
+        });
+        return null;
+      }
+    },
+
+    processPayment: async (orderId: string, paymentMethod: string, amount: number) => {
+      try {
+        set({ isUpdating: true, error: null });
+        const order = await OrderService.processPayment(orderId, paymentMethod, amount);
+        
+        // Update the order in the orders list if it exists
+        const { orders } = get();
+        const updatedOrders = orders.map(o => o.id.toString() === orderId ? order : o);
+        set({ orders: updatedOrders, isUpdating: false });
+        
+        return order;
+      } catch (error: any) {
+        set({ 
+          error: error.message || 'Failed to process payment',
+          isUpdating: false 
+        });
+        return null;
+      }
+    },
+
+    cancelOrder: async (orderId: string, reason?: string) => {
+      try {
+        set({ isUpdating: true, error: null });
+        const order = await OrderService.cancelOrder(orderId, reason);
+        
+        // Update the order in the orders list if it exists
+        const { orders } = get();
+        const updatedOrders = orders.map(o => o.id.toString() === orderId ? order : o);
+        set({ orders: updatedOrders, isUpdating: false });
+        
+        return order;
+      } catch (error: any) {
+        set({ 
+          error: error.message || 'Failed to cancel order',
+          isUpdating: false 
+        });
+        return null;
+      }
+    },
+
+    refundOrder: async (orderId: string, amount: number, reason?: string) => {
+      try {
+        set({ isUpdating: true, error: null });
+        const order = await OrderService.refundOrder(orderId, amount, reason);
+        
+        // Update the order in the orders list if it exists
+        const { orders } = get();
+        const updatedOrders = orders.map(o => o.id.toString() === orderId ? order : o);
+        set({ orders: updatedOrders, isUpdating: false });
+        
+        return order;
+      } catch (error: any) {
+        set({ 
+          error: error.message || 'Failed to process refund',
+          isUpdating: false 
+        });
+        return null;
+      }
     },
 
     // Utility functions

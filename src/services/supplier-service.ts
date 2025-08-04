@@ -1,106 +1,36 @@
-import ApiService from './api-service';
-import { useAuthStore } from '@/features/auth/stores/auth-store';
+import  api  from '@/lib/api';
+import type{ AxiosResponse } from 'axios';
+import type { Supplier, SupplierCreateRequest, SupplierFilters, SuppliersResponse } from '@/types/supplier';
 
-export interface Supplier {
-  id: string;
-  name: string;
-  contact_name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-  organization_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateSupplierRequest {
-  name: string;
-  contact_name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-}
-
-export interface UpdateSupplierRequest {
-  name?: string;
-  contact_name?: string;
-  phone_number?: string;
-  email?: string;
-  address?: string;
-}
-
-class SupplierService {
-  private getEndpoint(): string {
-    const organization = useAuthStore.getState().organization;
-    if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
-    }
-    return `/organizations/${organization.id}/suppliers`;
+export class SupplierService {
+  static async getAll(organizationId: number): Promise<Supplier[]> {
+    const response: AxiosResponse<Supplier[]> = await api.get(`/organizations/${organizationId}/suppliers`);
+    return response.data;
   }
 
-  private getApiService(): ApiService<Supplier> {
-    return new ApiService<Supplier>(this.getEndpoint());
+  static async getById(organizationId: number, supplierId: number): Promise<Supplier> {
+    const response: AxiosResponse<Supplier> = await api.get(`/organizations/${organizationId}/suppliers/${supplierId}`);
+    return response.data;
   }
 
-  // Get all suppliers
-  async getSuppliers(params?: Record<string, any>): Promise<Supplier[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll(params);
-    } catch (error) {
-      throw error;
-    }
+  static async create(organizationId: number, supplierData: SupplierCreateRequest): Promise<Supplier> {
+    const response: AxiosResponse<Supplier> = await api.post(`/organizations/${organizationId}/suppliers`, {
+      supplier: supplierData
+    });
+    return response.data;
   }
 
-  // Get supplier by ID
-  async getSupplier(id: string): Promise<Supplier> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getById(id);
-    } catch (error) {
-      throw error;
-    }
+  static async update(organizationId: number, supplierId: number, supplierData: Partial<SupplierCreateRequest>): Promise<Supplier> {
+    const response: AxiosResponse<Supplier> = await api.patch(`/organizations/${organizationId}/suppliers/${supplierId}`, {
+      supplier: supplierData
+    });
+    return response.data;
   }
 
-  // Create new supplier
-  async createSupplier(data: CreateSupplierRequest): Promise<Supplier> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.create({ supplier: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Update supplier
-  async updateSupplier(id: string, data: UpdateSupplierRequest): Promise<Supplier> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.update(id, { supplier: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Delete supplier
-  async deleteSupplier(id: string): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.delete(id);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Search suppliers
-  async searchSuppliers(query: string): Promise<Supplier[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ search: query });
-    } catch (error) {
-      throw error;
-    }
+  static async delete(organizationId: number, supplierId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/suppliers/${supplierId}`);
+    return true;
   }
 }
 
-export default new SupplierService();
+export default SupplierService;

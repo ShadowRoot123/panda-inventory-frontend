@@ -1,107 +1,36 @@
-import ApiService from './api-service';
-import { useAuthStore } from '@/features/auth/stores/auth-store';
+import api  from '@/lib/api';
+import type{ AxiosResponse } from 'axios';
+import type { Customer, CustomerCreateRequest, CustomerFilters, CustomersResponse } from '@/types/customer';
 
-export interface Customer {
-  id: string;
-  name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-  loyalty_points: number;
-  registered_at: string;
-  organization_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateCustomerRequest {
-  name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-  loyalty_points?: number;
-}
-
-export interface UpdateCustomerRequest {
-  name?: string;
-  phone_number?: string;
-  email?: string;
-  address?: string;
-  loyalty_points?: number;
-}
-
-class CustomerService {
-  private getEndpoint(): string {
-    const organization = useAuthStore.getState().organization;
-    if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
-    }
-    return `/organizations/${organization.id}/customers`;
+export class CustomerService {
+  static async getAll(organizationId: number): Promise<Customer[]> {
+    const response: AxiosResponse<Customer[]> = await api.get(`/organizations/${organizationId}/customers`);
+    return response.data;
   }
 
-  private getApiService(): ApiService<Customer> {
-    return new ApiService<Customer>(this.getEndpoint());
+  static async getById(organizationId: number, customerId: number): Promise<Customer> {
+    const response: AxiosResponse<Customer> = await api.get(`/organizations/${organizationId}/customers/${customerId}`);
+    return response.data;
   }
 
-  // Get all customers
-  async getCustomers(params?: Record<string, any>): Promise<Customer[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll(params);
-    } catch (error) {
-      throw error;
-    }
+  static async create(organizationId: number, customerData: CustomerCreateRequest): Promise<Customer> {
+    const response: AxiosResponse<Customer> = await api.post(`/organizations/${organizationId}/customers`, {
+      customer: customerData
+    });
+    return response.data;
   }
 
-  // Get customer by ID
-  async getCustomer(id: string): Promise<Customer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getById(id);
-    } catch (error) {
-      throw error;
-    }
+  static async update(organizationId: number, customerId: number, customerData: Partial<CustomerCreateRequest>): Promise<Customer> {
+    const response: AxiosResponse<Customer> = await api.patch(`/organizations/${organizationId}/customers/${customerId}`, {
+      customer: customerData
+    });
+    return response.data;
   }
 
-  // Create new customer
-  async createCustomer(data: CreateCustomerRequest): Promise<Customer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.create({ customer: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Update customer
-  async updateCustomer(id: string, data: UpdateCustomerRequest): Promise<Customer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.update(id, { customer: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Delete customer
-  async deleteCustomer(id: string): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.delete(id);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Search customers
-  async searchCustomers(query: string): Promise<Customer[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ search: query });
-    } catch (error) {
-      throw error;
-    }
+  static async delete(organizationId: number, customerId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/customers/${customerId}`);
+    return true;
   }
 }
 
-export default new CustomerService();
+export default CustomerService;

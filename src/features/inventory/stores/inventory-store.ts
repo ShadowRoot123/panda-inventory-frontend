@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import InventoryService from '@/services/inventory-service';
+import { InventoryService, LocationService } from '@/services/inventory-service';
+import { useAuthStore } from '@/features/auth/stores/auth-store';
+import { getErrorMessage, isValidationError } from '@/lib/error-handler';
+import { AxiosError } from 'axios';
 import type {
   Inventory,
   CreateInventoryRequest,
@@ -130,30 +133,20 @@ export const useInventoryStore = create<InventoryState>()(
       fetchInventories: async (filters?: InventoryFilters) => {
         set({ isLoading: true, error: null });
         try {
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
           const currentFilters = { ...get().filters, ...filters };
-          const response = await InventoryService.getInventories(currentFilters);
-          
-          let inventories: Inventory[];
+          // If your API supports filters, you may need to update InventoryService.getAll to accept filters
+          const response = await InventoryService.getAll(organization.id);
+          let inventories: Inventory[] = response;
           let pagination = {
             page: currentFilters.page || 1,
             limit: currentFilters.limit || 10,
-            total: 0,
+            total: inventories.length,
             total_pages: 1,
           };
-          
-          if (Array.isArray(response)) {
-            inventories = response;
-            pagination.total = inventories.length;
-          } else {
-            inventories = response.inventories || [];
-            pagination = {
-              page: response.page || pagination.page,
-              limit: response.limit || pagination.limit,
-              total: response.total || inventories.length,
-              total_pages: response.total_pages || 1,
-            };
-          }
-          
           set({
             inventories,
             pagination,
@@ -172,7 +165,11 @@ export const useInventoryStore = create<InventoryState>()(
       fetchInventory: async (id: string) => {
         set({ isLoading: true, error: null });
         try {
-          const inventory = await InventoryService.getInventory(id);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          const inventory = await InventoryService.getById(organization.id, parseInt(id));
           set({ currentInventory: inventory, isLoading: false });
         } catch (error) {
           console.error('Error fetching inventory:', error);
@@ -186,7 +183,11 @@ export const useInventoryStore = create<InventoryState>()(
       createInventory: async (data: CreateInventoryRequest) => {
         set({ isCreating: true, error: null });
         try {
-          const inventory = await InventoryService.createInventory(data);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          const inventory = await InventoryService.create(organization.id, data);
           set((state) => ({
             inventories: [inventory, ...state.inventories],
             isCreating: false,
@@ -205,7 +206,11 @@ export const useInventoryStore = create<InventoryState>()(
       updateInventory: async (id: string, data: UpdateInventoryRequest) => {
         set({ isUpdating: true, error: null });
         try {
-          const inventory = await InventoryService.updateInventory(id, data);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          const inventory = await InventoryService.update(organization.id, parseInt(id), data);
           set((state) => ({
             inventories: state.inventories.map((inv) => (inv.id === id ? inventory : inv)),
             currentInventory: state.currentInventory?.id === id ? inventory : state.currentInventory,
@@ -225,7 +230,11 @@ export const useInventoryStore = create<InventoryState>()(
       deleteInventory: async (id: string) => {
         set({ isDeleting: true, error: null });
         try {
-          await InventoryService.deleteInventory(id);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          await InventoryService.delete(organization.id, parseInt(id));
           set((state) => ({
             inventories: state.inventories.filter((inv) => inv.id !== id),
             selectedInventories: state.selectedInventories.filter((invId) => invId !== id),
@@ -277,9 +286,14 @@ export const useInventoryStore = create<InventoryState>()(
       fetchLocations: async (filters?: LocationFilters) => {
         set({ isLoadingLocations: true, locationError: null });
         try {
-          const currentFilters = { ...get().locationFilters, ...filters };
-          const response = await InventoryService.getLocations(currentFilters);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
           
+          const currentFilters = { ...get().locationFilters, ...filters };
+          const response = await LocationService.getAll(organization.id);
+
           let locations: Location[];
           let pagination = {
             page: currentFilters.page || 1,
@@ -287,18 +301,21 @@ export const useInventoryStore = create<InventoryState>()(
             total: 0,
             total_pages: 1,
           };
-          
+
+          // Add a type guard to check if response has locations property
           if (Array.isArray(response)) {
             locations = response;
             pagination.total = locations.length;
-          } else {
-            locations = response.locations || [];
+          } else if (response && typeof response === 'object' && 'locations' in response) {
+            locations = (response as { locations: Location[] }).locations || [];
             pagination = {
-              page: response.page || pagination.page,
-              limit: response.limit || pagination.limit,
-              total: response.total || locations.length,
-              total_pages: response.total_pages || 1,
+              page: (response as any).page || pagination.page,
+              limit: (response as any).limit || pagination.limit,
+              total: (response as any).total || locations.length,
+              total_pages: (response as any).total_pages || 1,
             };
+          } else {
+            locations = [];
           }
           
           set({
@@ -319,7 +336,12 @@ export const useInventoryStore = create<InventoryState>()(
       fetchLocation: async (id: string) => {
         set({ isLoadingLocations: true, locationError: null });
         try {
-          const location = await InventoryService.getLocation(id);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          
+          const location = await LocationService.getById(organization.id, parseInt(id));
           set({ currentLocation: location, isLoadingLocations: false });
         } catch (error) {
           console.error('Error fetching location:', error);
@@ -333,7 +355,12 @@ export const useInventoryStore = create<InventoryState>()(
       createLocation: async (data: CreateLocationRequest) => {
         set({ isCreatingLocation: true, locationError: null });
         try {
-          const location = await InventoryService.createLocation(data);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          
+          const location = await LocationService.create(organization.id, data);
           set((state) => ({
             locations: [location, ...state.locations],
             isCreatingLocation: false,
@@ -341,8 +368,22 @@ export const useInventoryStore = create<InventoryState>()(
           return location;
         } catch (error) {
           console.error('Error creating location:', error);
+          
+          let errorMessage = getErrorMessage(error);
+          
+          // Handle validation errors specifically
+          if (isValidationError(error) && error instanceof AxiosError) {
+            const responseData = error.response?.data;
+            if (responseData?.errors) {
+              // Convert validation errors to a JSON string for the form to parse
+              errorMessage = JSON.stringify(responseData);
+            } else if (responseData?.message) {
+              errorMessage = responseData.message;
+            }
+          }
+          
           set({
-            locationError: error instanceof Error ? error.message : 'Failed to create location',
+            locationError: errorMessage,
             isCreatingLocation: false,
           });
           return null;
@@ -352,17 +393,36 @@ export const useInventoryStore = create<InventoryState>()(
       updateLocation: async (id: string, data: UpdateLocationRequest) => {
         set({ isUpdatingLocation: true, locationError: null });
         try {
-          const location = await InventoryService.updateLocation(id, data);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          
+          const location = await LocationService.update(organization.id, parseInt(id), data);
           set((state) => ({
-            locations: state.locations.map((loc) => (loc.id === id ? location : loc)),
-            currentLocation: state.currentLocation?.id === id ? location : state.currentLocation,
+            locations: state.locations.map((l) => (l.id === location.id ? location : l)),
+            currentLocation: location,
             isUpdatingLocation: false,
           }));
           return location;
         } catch (error) {
           console.error('Error updating location:', error);
+          
+          let errorMessage = getErrorMessage(error);
+          
+          // Handle validation errors specifically
+          if (isValidationError(error) && error instanceof AxiosError) {
+            const responseData = error.response?.data;
+            if (responseData?.errors) {
+              // Convert validation errors to a JSON string for the form to parse
+              errorMessage = JSON.stringify(responseData);
+            } else if (responseData?.message) {
+              errorMessage = responseData.message;
+            }
+          }
+          
           set({
-            locationError: error instanceof Error ? error.message : 'Failed to update location',
+            locationError: errorMessage,
             isUpdatingLocation: false,
           });
           return null;
@@ -372,7 +432,12 @@ export const useInventoryStore = create<InventoryState>()(
       deleteLocation: async (id: string) => {
         set({ isDeletingLocation: true, locationError: null });
         try {
-          await InventoryService.deleteLocation(id);
+          const organization = useAuthStore.getState().organization;
+          if (!organization) {
+            throw new Error('No organization found. Please log in.');
+          }
+          
+          await LocationService.delete(organization.id, parseInt(id));
           set((state) => ({
             locations: state.locations.filter((loc) => loc.id !== id),
             isDeletingLocation: false,

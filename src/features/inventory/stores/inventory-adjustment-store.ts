@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import InventoryService from '@/services/inventory-service';
+import { InventoryService } from '@/services/inventory-service';
 import type {
   InventoryAdjustment,
   CreateInventoryAdjustmentRequest,

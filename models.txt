@@ -1,0 +1,204 @@
+
+1. organizations
+---------------
+- id (PK)
+- name
+- created_at
+- updated_at
+
+2. users
+--------
+- id (PK)
+- name
+- email
+- password_hash
+- role
+- status
+- organization_id (FK)
+- last_login
+- created_at
+- updated_at
+
+3. categories
+-------------
+- id (PK)
+- name
+- parent_category_id (FK to categories, nullable)
+- organization_id (FK)
+- created_at
+- updated_at
+
+4. product_groups
+-----------------
+- id (PK)
+- name
+- description
+- image_uri
+- category_id (FK)
+- organization_id (FK)
+- variant_options (JSON)   // e.g. { "color": ["Red", "Blue"], "size": ["M", "L"] }
+- created_at
+- updated_at
+
+5. products
+-----------
+- id (PK)
+- name
+- description
+- sku
+- brand
+- size
+- unit
+- price
+- cost_price
+- image_uri
+- product_group_id (FK)
+- organization_id (FK)
+- variant_type (string)    // e.g. "Red L F"
+- created_at
+- updated_at
+
+6. customers
+------------
+- id (PK)
+- name
+- phone_number
+- email
+- address
+- loyalty_points
+- registered_at
+- organization_id (FK)
+- created_at
+- updated_at
+
+7. business_customers
+---------------------
+- id (PK)
+- company_name
+- contact_name
+- phone_number
+- email
+- address
+- tin_number
+- organization_id (FK)
+- created_at
+- updated_at
+
+8. agents
+---------
+- id (PK)
+- name
+- phone_number
+- region
+- organization_id (FK)
+- created_at
+- updated_at
+
+9. suppliers
+------------
+- id (PK)
+- name
+- contact_name
+- phone_number
+- email
+- address
+- organization_id (FK)
+- created_at
+- updated_at
+
+10. locations
+-------------
+- id (PK)
+- name
+- address
+- contact_number
+- location_type
+- organization_id (FK)
+- created_at
+- updated_at
+
+11. inventories
+---------------
+- id (PK)
+- product_id (FK)
+- location_id (FK)
+- organization_id (FK)
+- quantity
+- reorder_level
+- created_at
+- updated_at
+
+12. sales_channels
+------------------
+- id (PK)
+- name
+- organization_id (FK)
+- created_at
+- updated_at
+
+13. orders
+----------
+- id (PK)
+- order_type
+- customer_id (FK, nullable)
+- business_customer_id (FK, nullable)
+- supplier_id (FK, nullable)
+- agent_id (FK, nullable)
+- sales_channel_id (FK)
+- order_date
+- total_amount
+- discount
+- order_status
+- payment_status
+- notes
+- created_by_id (FK to users)
+- organization_id (FK)
+- created_at
+- updated_at
+
+14. order_items
+---------------
+- id (PK)
+- order_id (FK)
+- product_id (FK)
+- quantity
+- price_at_sale
+- cost_price_at_sale
+- discount
+- line_total
+- created_at
+- updated_at
+
+15. gamification_entries
+------------------------
+- id (PK)
+- agent_id (FK)
+- period_start
+- period_end
+- total_sales
+- rank
+- organization_id (FK)
+- created_at
+- updated_at
+
+16. price_tiers
+---------------
+- id (PK)
+- product_id (FK)
+- min_qty
+- max_qty
+- tier_price
+- organization_id (FK)
+- created_at
+- updated_at
+
+17. product_reviews
+-------------------
+- id (PK)
+- product_id (FK)
+- customer_id (FK)
+- rating
+- comment
+- organization_id (FK)
+- created_at
+- updated_at

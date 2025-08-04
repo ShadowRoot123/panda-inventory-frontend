@@ -26,7 +26,7 @@ const productGroupSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255, 'Name must be less than 255 characters'),
   description: z.string().optional(),
   image_uri: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  category_id: z.string().min(1, 'Category is required'),
+  category_id: z.string().optional,
   variant_options: z.array(z.object({
     key: z.string().min(1, 'Variant key is required'),
     values: z.array(z.string().min(1, 'Variant value cannot be empty')).min(1, 'At least one value is required'),

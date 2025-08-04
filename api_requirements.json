@@ -1,0 +1,1168 @@
+{
+  "apiRequirements": {
+    "baseURL": "http://localhost:3000/api/v1",
+    "authentication": {
+      "type": "JWT Bearer Token",
+      "headerName": "Authorization",
+      "headerFormat": "Bearer {token}",
+      "tokenStorage": "localStorage or sessionStorage",
+      "description": "Include JWT token in Authorization header for protected routes"
+    },
+    "contentType": "application/json",
+    "endpoints": {
+      "authentication": {
+        "login": {
+          "method": "POST",
+          "url": "/login",
+          "requiresAuth": false,
+          "requestBody": {
+            "email": "string (required)",
+            "password": "string (required)"
+          },
+          "responseSuccess": {
+            "status": 200,
+            "body": {
+              "token": "string (JWT token)"
+            }
+          },
+          "responseError": {
+            "status": 401,
+            "body": {
+              "error": "Invalid credentials"
+            }
+          }
+        },
+        "register": {
+          "method": "POST",
+          "url": "/register",
+          "requiresAuth": false,
+          "requestBody": {
+            "organization": {
+              "name": "string (required)"
+            },
+            "user": {
+              "name": "string (required)",
+              "email": "string (required)",
+              "password": "string (required)"
+            },
+            "warehouse_address": "string (optional)",
+            "warehouse_contact": "string (optional)",
+            "shop_address": "string (optional)",
+            "shop_contact": "string (optional)"
+          },
+          "responseSuccess": {
+            "status": 201,
+            "body": {
+              "message": "Registration successful",
+              "token": "string (JWT token)",
+              "user": "object",
+              "organization": "object",
+              "locations": "array"
+            }
+          }
+        },
+        "logout": {
+          "method": "DELETE",
+          "url": "/logout",
+          "requiresAuth": true,
+          "description": "Optional for stateless JWT"
+        }
+      },
+      "organizations": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations",
+          "requiresAuth": true,
+          "responseSuccess": {
+            "status": 200,
+            "body": "array of organization objects"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (organization ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations",
+          "requiresAuth": true,
+          "requestBody": {
+            "name": "string (required)"
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "name": "string"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (organization ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "products": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/products",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "queryParams": {
+            "page": "integer (optional, pagination)",
+            "limit": "integer (optional, items per page)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/products/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/products",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "product": {
+              "name": "string (required)",
+              "sku": "string (required)",
+              "price": "decimal (required)",
+              "description": "string (optional)",
+              "brand": "string (optional)",
+              "size": "string (optional)",
+              "unit": "string (optional)",
+              "cost_price": "decimal (optional)",
+              "image_uri": "string (optional)",
+              "product_group_id": "integer (optional)",
+              "variant_type": "string (optional)"
+            }
+          },
+          "responseSuccess": {
+            "status": 201,
+            "body": "product object"
+          },
+          "responseError": {
+            "status": 422,
+            "body": "validation errors object"
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/products/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product ID)"
+          },
+          "requestBody": {
+            "product": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/products/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "orders": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/orders",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/orders/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (order ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/orders",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "order": {
+              "customer_id": "integer (optional)",
+              "status": "string (optional)",
+              "total_amount": "decimal (optional)",
+              "order_date": "datetime (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/orders/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (order ID)"
+          },
+          "requestBody": {
+            "order": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/orders/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (order ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "orderItems": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/orders/{order_id}/order_items",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "order_id": "integer (order ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/orders/{order_id}/order_items/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "order_id": "integer (order ID)",
+            "id": "integer (order item ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/orders/{order_id}/order_items",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "order_id": "integer (order ID)"
+          },
+          "requestBody": {
+            "order_item": {
+              "product_id": "integer (required)",
+              "quantity": "integer (required)",
+              "unit_price": "decimal (required)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/orders/{order_id}/order_items/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "order_id": "integer (order ID)",
+            "id": "integer (order item ID)"
+          },
+          "requestBody": {
+            "order_item": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/orders/{order_id}/order_items/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "order_id": "integer (order ID)",
+            "id": "integer (order item ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "users": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/users",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/users/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (user ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/users",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "user": {
+              "name": "string (required)",
+              "email": "string (required)",
+              "password": "string (required)",
+              "role": "string (optional)",
+              "status": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/users/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (user ID)"
+          },
+          "requestBody": {
+            "user": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/users/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (user ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "customers": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/customers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (customer ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/customers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "customer": {
+              "name": "string (required)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "address": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (customer ID)"
+          },
+          "requestBody": {
+            "customer": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (customer ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "inventories": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/inventories",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/inventories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (inventory ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/inventories",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "inventory": {
+              "product_id": "integer (required)",
+              "location_id": "integer (required)",
+              "quantity": "integer (required)",
+              "reorder_level": "integer (optional)",
+              "max_stock_level": "integer (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/inventories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (inventory ID)"
+          },
+          "requestBody": {
+            "inventory": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/inventories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (inventory ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "locations": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/locations",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/locations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (location ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/locations",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "location": {
+              "name": "string (required)",
+              "location_type": "string (required, e.g., 'warehouse', 'shop')",
+              "address": "string (required)",
+              "contact_number": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/locations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (location ID)"
+          },
+          "requestBody": {
+            "location": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/locations/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (location ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "categories": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/categories",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/categories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (category ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/categories",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "category": {
+              "name": "string (required)",
+              "description": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/categories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (category ID)"
+          },
+          "requestBody": {
+            "category": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/categories/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (category ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "suppliers": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/suppliers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/suppliers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (supplier ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/suppliers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "supplier": {
+              "name": "string (required)",
+              "contact_person": "string (optional)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "address": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/suppliers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (supplier ID)"
+          },
+          "requestBody": {
+            "supplier": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/suppliers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (supplier ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "productGroups": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/product_groups",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/product_groups/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product group ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/product_groups",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "product_group": {
+              "name": "string (required)",
+              "description": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/product_groups/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product group ID)"
+          },
+          "requestBody": {
+            "product_group": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/product_groups/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product group ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "businessCustomers": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/business_customers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/business_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (business customer ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/business_customers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "business_customer": {
+              "company_name": "string (required)",
+              "contact_person": "string (optional)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "address": "string (optional)",
+              "tax_id": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/business_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (business customer ID)"
+          },
+          "requestBody": {
+            "business_customer": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/business_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (business customer ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "agents": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/agents",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/agents/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (agent ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/agents",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "agent": {
+              "name": "string (required)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "commission_rate": "decimal (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/agents/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (agent ID)"
+          },
+          "requestBody": {
+            "agent": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/agents/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (agent ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "gamificationEntries": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/gamification_entries",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/gamification_entries/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (gamification entry ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/gamification_entries",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "gamification_entry": {
+              "user_id": "integer (required)",
+              "points": "integer (required)",
+              "action_type": "string (required)",
+              "description": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/gamification_entries/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (gamification entry ID)"
+          },
+          "requestBody": {
+            "gamification_entry": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/gamification_entries/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (gamification entry ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "productReviews": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/product_reviews",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/product_reviews/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product review ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/product_reviews",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "product_review": {
+              "product_id": "integer (required)",
+              "customer_id": "integer (required)",
+              "rating": "integer (required, 1-5)",
+              "comment": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/product_reviews/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product review ID)"
+          },
+          "requestBody": {
+            "product_review": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/product_reviews/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (product review ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "priceTiers": {
+        "list": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/price_tiers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          }
+        },
+        "show": {
+          "method": "GET",
+          "url": "/organizations/{organization_id}/price_tiers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (price tier ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/organizations/{organization_id}/price_tiers",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)"
+          },
+          "requestBody": {
+            "price_tier": {
+              "name": "string (required)",
+              "discount_percentage": "decimal (optional)",
+              "minimum_quantity": "integer (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/organizations/{organization_id}/price_tiers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (price tier ID)"
+          },
+          "requestBody": {
+            "price_tier": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/organizations/{organization_id}/price_tiers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "organization_id": "integer (organization ID)",
+            "id": "integer (price tier ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "carts": {
+        "list": {
+          "method": "GET",
+          "url": "/carts",
+          "requiresAuth": true,
+          "description": "Global cart endpoint (not organization-scoped)"
+        },
+        "show": {
+          "method": "GET",
+          "url": "/carts/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (cart ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/carts",
+          "requiresAuth": true,
+          "requestBody": {
+            "cart": {
+              "customer_id": "integer (optional)",
+              "status": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/carts/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (cart ID)"
+          },
+          "requestBody": {
+            "cart": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/carts/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (cart ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      },
+      "retailCustomers": {
+        "list": {
+          "method": "GET",
+          "url": "/retail_customers",
+          "requiresAuth": true,
+          "description": "Global retail customers endpoint (not organization-scoped)"
+        },
+        "show": {
+          "method": "GET",
+          "url": "/retail_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (retail customer ID)"
+          }
+        },
+        "create": {
+          "method": "POST",
+          "url": "/retail_customers",
+          "requiresAuth": true,
+          "requestBody": {
+            "retail_customer": {
+              "name": "string (required)",
+              "email": "string (optional)",
+              "phone": "string (optional)",
+              "address": "string (optional)"
+            }
+          }
+        },
+        "update": {
+          "method": "PUT/PATCH",
+          "url": "/retail_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (retail customer ID)"
+          },
+          "requestBody": {
+            "retail_customer": "same fields as create (all optional for update)"
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/retail_customers/{id}",
+          "requiresAuth": true,
+          "pathParams": {
+            "id": "integer (retail customer ID)"
+          },
+          "responseSuccess": {
+            "status": 204
+          }
+        }
+      }
+    },
+    "axiosImplementationExample": {
+      "baseConfiguration": {
+        "description": "Create an axios instance with base configuration",
+        "code": "import axios from 'axios';\n\nconst api = axios.create({\n  baseURL: 'http://localhost:3000/api/v1',\n  headers: {\n    'Content-Type': 'application/json'\n  }\n});\n\n// Add request interceptor for authentication\napi.interceptors.request.use(\n  (config) => {\n    const token = localStorage.getItem('authToken');\n    if (token) {\n      config.headers.Authorization = `Bearer ${token}`;\n    }\n    return config;\n  },\n  (error) => Promise.reject(error)\n);"
+      },
+      "authService": {
+        "description": "Authentication service example",
+        "code": "class AuthService {\n  static async login(email, password) {\n    try {\n      const response = await api.post('/login', { email, password });\n      const { token } = response.data;\n      localStorage.setItem('authToken', token);\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async register(organizationData, userData, locationData = {}) {\n    try {\n      const response = await api.post('/register', {\n        organization: organizationData,\n        user: userData,\n        ...locationData\n      });\n      const { token } = response.data;\n      localStorage.setItem('authToken', token);\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static logout() {\n    localStorage.removeItem('authToken');\n  }\n}"
+      },
+      "productService": {
+        "description": "Product service example",
+        "code": "class ProductService {\n  static async getProducts(organizationId, page = 1, limit = 10) {\n    try {\n      const response = await api.get(`/organizations/${organizationId}/products`, {\n        params: { page, limit }\n      });\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async getProduct(organizationId, productId) {\n    try {\n      const response = await api.get(`/organizations/${organizationId}/products/${productId}`);\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async createProduct(organizationId, productData) {\n    try {\n      const response = await api.post(`/organizations/${organizationId}/products`, {\n        product: productData\n      });\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async updateProduct(organizationId, productId, productData) {\n    try {\n      const response = await api.patch(`/organizations/${organizationId}/products/${productId}`, {\n        product: productData\n      });\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async deleteProduct(organizationId, productId) {\n    try {\n      await api.delete(`/organizations/${organizationId}/products/${productId}`);\n      return true;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n}"
+      },
+      "orderService": {
+        "description": "Order service example",
+        "code": "class OrderService {\n  static async getOrders(organizationId) {\n    try {\n      const response = await api.get(`/organizations/${organizationId}/orders`);\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async createOrder(organizationId, orderData) {\n    try {\n      const response = await api.post(`/organizations/${organizationId}/orders`, {\n        order: orderData\n      });\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n\n  static async addOrderItem(organizationId, orderId, orderItemData) {\n    try {\n      const response = await api.post(`/organizations/${organizationId}/orders/${orderId}/order_items`, {\n        order_item: orderItemData\n      });\n      return response.data;\n    } catch (error) {\n      throw error.response?.data || error.message;\n    }\n  }\n}"
+      }
+    },
+    "errorHandling": {
+      "commonErrorCodes": {
+        "401": "Unauthorized - Invalid or missing JWT token",
+        "404": "Not Found - Resource doesn't exist or wrong organization scope",
+        "422": "Unprocessable Entity - Validation errors in request data",
+        "500": "Internal Server Error - Server-side error"
+      },
+      "responseInterceptor": {
+        "description": "Add response interceptor for global error handling",
+        "code": "api.interceptors.response.use(\n  (response) => response,\n  (error) => {\n    if (error.response?.status === 401) {\n      // Token expired or invalid\n      localStorage.removeItem('authToken');\n      window.location.href = '/login';\n    }\n    return Promise.reject(error);\n  }\n);"
+      }
+    },
+    "notes": {
+      "organizationScoping": "Most endpoints are scoped to organizations. Always include organization_id in the URL path.",
+      "authentication": "All endpoints except /login and /register require JWT authentication.",
+      "pagination": "Some list endpoints support pagination with 'page' and 'limit' query parameters.",
+      "validation": "422 status code indicates validation errors. Check the response body for specific field errors.",
+      "globalEndpoints": "Carts and retail_customers are global endpoints not scoped to organizations.",
+      "nestedResources": "Order items are nested under orders and require both organization_id and order_id in the URL path."
+    }
+  }
+}

@@ -39,12 +39,14 @@ import POSPage from '../pages/pos/pos'
 import OrdersPage from '../pages/pos/orders'
 import OrderDetailsPage from '../pages/pos/order-details'
 import OrderFormPage from '../pages/pos/order-form'
+import SignUp from '@/features/auth/sign-up'
 
 export function AppRouter() {
   return (
     <Routes>
       {/* Public routes */}
       <Route path="/auth/sign-in" element={<SignIn />} />
+      <Route path="/auth/sign-up" element={<SignUp />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
       
       {/* Error pages */}

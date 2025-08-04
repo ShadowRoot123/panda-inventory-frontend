@@ -1,156 +1,121 @@
-import apiService  from './api-service';
+import  api  from '@/lib/api';
+import { type AxiosResponse } from 'axios';
 import type {
   Inventory,
+  Location,
+  InventoryAdjustment,
   CreateInventoryRequest,
   UpdateInventoryRequest,
   InventoryFilters,
   InventoryResponse,
-  InventoryAdjustment,
   CreateInventoryAdjustmentRequest,
   UpdateInventoryAdjustmentRequest,
   InventoryAdjustmentFilters,
   InventoryAdjustmentResponse,
-  Location,
   CreateLocationRequest,
   UpdateLocationRequest,
   LocationFilters,
-  LocationResponse,
+  LocationResponse
 } from '@/types/inventory';
 
-class InventoryService {
-  private getOrgId(): string {
-    // Get organization ID from auth context or local storage
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    return user.organization_id || '1'; // fallback for development
+export class InventoryService {
+  static async getAll(organizationId: number): Promise<Inventory[]> {
+    const response: AxiosResponse<Inventory[]> = await api.get(`/organizations/${organizationId}/inventories`);
+    return response.data;
   }
 
-  // Inventory CRUD operations
-  async getInventories(filters?: InventoryFilters): Promise<Inventory[] | InventoryResponse> {
-    const orgId = this.getOrgId();
-    const params = new URLSearchParams();
-    
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params.append(key, value.toString());
-        }
-      });
-    }
-    
-    const queryString = params.toString();
-    const url = `/organizations/${orgId}/inventories${queryString ? `?${queryString}` : ''}`;
-    
-    return apiService.get<Inventory[] | InventoryResponse>(url);
+  static async getById(organizationId: number, inventoryId: number): Promise<Inventory> {
+    const response: AxiosResponse<Inventory> = await api.get(`/organizations/${organizationId}/inventories/${inventoryId}`);
+    return response.data;
   }
 
-  async getInventory(id: string): Promise<Inventory> {
-    const orgId = this.getOrgId();
-    return apiService.get<Inventory>(`/organizations/${orgId}/inventories/${id}`);
-  }
-
-  async createInventory(data: CreateInventoryRequest): Promise<Inventory> {
-    const orgId = this.getOrgId();
-    return apiService.post<Inventory>(`/organizations/${orgId}/inventories`, { inventory: data });
-  }
-
-  async updateInventory(id: string, data: UpdateInventoryRequest): Promise<Inventory> {
-    const orgId = this.getOrgId();
-    return apiService.put<Inventory>(`/organizations/${orgId}/inventories/${id}`, { inventory: data });
-  }
-
-  async deleteInventory(id: string): Promise<void> {
-    const orgId = this.getOrgId();
-    return apiService.delete(`/organizations/${orgId}/inventories/${id}`);
-  }
-
-  // Inventory Adjustment operations
-  async getInventoryAdjustments(filters?: InventoryAdjustmentFilters): Promise<InventoryAdjustment[] | InventoryAdjustmentResponse> {
-    const orgId = this.getOrgId();
-    const params = new URLSearchParams();
-    
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params.append(key, value.toString());
-        }
-      });
-    }
-    
-    const queryString = params.toString();
-    const url = `/organizations/${orgId}/inventory_adjustments${queryString ? `?${queryString}` : ''}`;
-    
-    return apiService.get<InventoryAdjustment[] | InventoryAdjustmentResponse>(url);
-  }
-
-  async getInventoryAdjustment(id: string): Promise<InventoryAdjustment> {
-    const orgId = this.getOrgId();
-    return apiService.get<InventoryAdjustment>(`/organizations/${orgId}/inventory_adjustments/${id}`);
-  }
-
-  async createInventoryAdjustment(data: CreateInventoryAdjustmentRequest): Promise<InventoryAdjustment> {
-    const orgId = this.getOrgId();
-    return apiService.post<InventoryAdjustment>(`/organizations/${orgId}/inventory_adjustments`, {
-      inventory_adjustment: data
+  static async create(organizationId: number, inventoryData: CreateInventoryRequest): Promise<Inventory> {
+    const response: AxiosResponse<Inventory> = await api.post(`/organizations/${organizationId}/inventories`, {
+      inventory: inventoryData
     });
+    return response.data;
   }
 
-  async updateInventoryAdjustment(id: string, data: UpdateInventoryAdjustmentRequest): Promise<InventoryAdjustment> {
-    const orgId = this.getOrgId();
-    return apiService.put<InventoryAdjustment>(`/organizations/${orgId}/inventory_adjustments/${id}`, {
-      inventory_adjustment: data
+  static async update(organizationId: number, inventoryId: number, inventoryData: Partial<CreateInventoryRequest>): Promise<Inventory> {
+    const response: AxiosResponse<Inventory> = await api.patch(`/organizations/${organizationId}/inventories/${inventoryId}`, {
+      inventory: inventoryData
     });
+    return response.data;
   }
 
-  async deleteInventoryAdjustment(id: string): Promise<void> {
-    const orgId = this.getOrgId();
-    return apiService.delete(`/organizations/${orgId}/inventory_adjustments/${id}`);
-  }
-
-  async adjustInventory(id: string): Promise<InventoryAdjustment> {
-    const orgId = this.getOrgId();
-    return apiService.put<InventoryAdjustment>(`/organizations/${orgId}/inventory_adjustments/${id}`, {
-      inventory_adjustment: { status: 'ADJUSTED' }
-    });
-  }
-
-  // Location operations
-  async getLocations(filters?: LocationFilters): Promise<Location[] | LocationResponse> {
-    const orgId = this.getOrgId();
-    const params = new URLSearchParams();
-    
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params.append(key, value.toString());
-        }
-      });
-    }
-    
-    const queryString = params.toString();
-    const url = `/organizations/${orgId}/locations${queryString ? `?${queryString}` : ''}`;
-    
-    return apiService.get<Location[] | LocationResponse>(url);
-  }
-
-  async getLocation(id: string): Promise<Location> {
-    const orgId = this.getOrgId();
-    return apiService.get<Location>(`/organizations/${orgId}/locations/${id}`);
-  }
-
-  async createLocation(data: CreateLocationRequest): Promise<Location> {
-    const orgId = this.getOrgId();
-    return apiService.post<Location>(`/organizations/${orgId}/locations`, { location: data });
-  }
-
-  async updateLocation(id: string, data: UpdateLocationRequest): Promise<Location> {
-    const orgId = this.getOrgId();
-    return apiService.put<Location>(`/organizations/${orgId}/locations/${id}`, { location: data });
-  }
-
-  async deleteLocation(id: string): Promise<void> {
-    const orgId = this.getOrgId();
-    return apiService.delete(`/organizations/${orgId}/locations/${id}`);
+  static async delete(organizationId: number, inventoryId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/inventories/${inventoryId}`);
+    return true;
   }
 }
 
-export default new InventoryService();
+export class InventoryAdjustmentService {
+  static async getAll(organizationId: number): Promise<InventoryAdjustment[]> {
+    const response: AxiosResponse<InventoryAdjustment[]> = await api.get(`/organizations/${organizationId}/inventory_adjustments`);
+    return response.data;
+  }
+
+  static async getById(organizationId: number, adjustmentId: number): Promise<InventoryAdjustment> {
+    const response: AxiosResponse<InventoryAdjustment> = await api.get(`/organizations/${organizationId}/inventory_adjustments/${adjustmentId}`);
+    return response.data;
+  }
+
+  static async create(organizationId: number, adjustmentData: CreateInventoryAdjustmentRequest): Promise<InventoryAdjustment> {
+    const response: AxiosResponse<InventoryAdjustment> = await api.post(`/organizations/${organizationId}/inventory_adjustments`, {
+      inventory_adjustment: adjustmentData
+    });
+    return response.data;
+  }
+
+  static async update(organizationId: number, adjustmentId: number, adjustmentData: Partial<CreateInventoryAdjustmentRequest>): Promise<InventoryAdjustment> {
+    const response: AxiosResponse<InventoryAdjustment> = await api.patch(`/organizations/${organizationId}/inventory_adjustments/${adjustmentId}`, {
+      inventory_adjustment: adjustmentData
+    });
+    return response.data;
+  }
+
+  static async delete(organizationId: number, adjustmentId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/inventory_adjustments/${adjustmentId}`);
+    return true;
+  }
+
+  static async adjust(organizationId: number, adjustmentId: number): Promise<InventoryAdjustment> {
+    const response: AxiosResponse<InventoryAdjustment> = await api.patch(`/organizations/${organizationId}/inventory_adjustments/${adjustmentId}`, {
+      inventory_adjustment: { status: 'ADJUSTED' }
+    });
+    return response.data;
+  }
+}
+
+export class LocationService {
+  static async getAll(organizationId: number): Promise<Location[]> {
+    const response: AxiosResponse<Location[]> = await api.get(`/organizations/${organizationId}/locations`);
+    return response.data;
+  }
+
+  static async getById(organizationId: number, locationId: number): Promise<Location> {
+    const response: AxiosResponse<Location> = await api.get(`/organizations/${organizationId}/locations/${locationId}`);
+    return response.data;
+  }
+
+  static async create(organizationId: number, locationData: CreateLocationRequest): Promise<Location> {
+    const response: AxiosResponse<Location> = await api.post(`/organizations/${organizationId}/locations`, {
+      location: locationData
+    });
+    return response.data;
+  }
+
+  static async update(organizationId: number, locationId: number, locationData: Partial<CreateLocationRequest>): Promise<Location> {
+    const response: AxiosResponse<Location> = await api.patch(`/organizations/${organizationId}/locations/${locationId}`, {
+      location: locationData
+    });
+    return response.data;
+  }
+
+  static async delete(organizationId: number, locationId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/locations/${locationId}`);
+    return true;
+  }
+}
+
+export default InventoryService;

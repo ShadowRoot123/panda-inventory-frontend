@@ -1,117 +1,36 @@
-import ApiService from './api-service';
-import { useAuthStore } from '@/features/auth/stores/auth-store';
+import  api  from '@/lib/api';
+import type{ AxiosResponse } from 'axios';
+import type { Category, CategoryCreateRequest, CategoryFilters, CategoriesResponse } from '@/types/category';
 
-export interface Category {
-  id: string;
-  name: string;
-  parent_category_id?: string;
-  organization_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateCategoryRequest {
-  name: string;
-  parent_category_id?: string;
-}
-
-export interface UpdateCategoryRequest {
-  name?: string;
-  parent_category_id?: string;
-}
-
-class CategoryService {
-  private getEndpoint(): string {
-    const organization = useAuthStore.getState().organization;
-    if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
-    }
-    return `/organizations/${organization.id}/categories`;
+export class CategoryService {
+  static async getAll(organizationId: number): Promise<Category[]> {
+    const response: AxiosResponse<Category[]> = await api.get(`/organizations/${organizationId}/categories`);
+    return response.data;
   }
 
-  private getApiService(): ApiService<Category> {
-    return new ApiService<Category>(this.getEndpoint());
+  static async getById(organizationId: number, categoryId: number): Promise<Category> {
+    const response: AxiosResponse<Category> = await api.get(`/organizations/${organizationId}/categories/${categoryId}`);
+    return response.data;
   }
 
-  // Get all categories
-  async getCategories(params?: Record<string, any>): Promise<Category[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll(params);
-    } catch (error) {
-      throw error;
-    }
+  static async create(organizationId: number, categoryData: CategoryCreateRequest): Promise<Category> {
+    const response: AxiosResponse<Category> = await api.post(`/organizations/${organizationId}/categories`, {
+      category: categoryData
+    });
+    return response.data;
   }
 
-  // Get category by ID
-  async getCategory(id: string): Promise<Category> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getById(id);
-    } catch (error) {
-      throw error;
-    }
+  static async update(organizationId: number, categoryId: number, categoryData: Partial<CategoryCreateRequest>): Promise<Category> {
+    const response: AxiosResponse<Category> = await api.patch(`/organizations/${organizationId}/categories/${categoryId}`, {
+      category: categoryData
+    });
+    return response.data;
   }
 
-  // Create new category
-  async createCategory(data: CreateCategoryRequest): Promise<Category> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.create({ category: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Update category
-  async updateCategory(id: string, data: UpdateCategoryRequest): Promise<Category> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.update(id, { category: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Delete category
-  async deleteCategory(id: string): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.delete(id);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Get root categories (no parent)
-  async getRootCategories(): Promise<Category[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ parent_category_id: null });
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Get subcategories of a parent category
-  async getSubcategories(parentId: string): Promise<Category[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ parent_category_id: parentId });
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Search categories
-  async searchCategories(query: string): Promise<Category[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ search: query });
-    } catch (error) {
-      throw error;
-    }
+  static async delete(organizationId: number, categoryId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/categories/${categoryId}`);
+    return true;
   }
 }
 
-export default new CategoryService();
+export default CategoryService;

@@ -1,74 +1,46 @@
-import ApiService from './api-service';
-import { useAuthStore } from '@/features/auth/stores/auth-store';
-
-interface User {
-  id: string;
-  email: string;
-  name?: string;
-  role: string;
-  created_at: string;
-  updated_at: string;
-}
+import api  from '@/lib/api';
+import type { AxiosResponse } from 'axios';
+import type { User, UserCreateRequest, UserFilters, UsersResponse, UserProfile, UpdateProfileRequest, ChangePasswordRequest } from '@/types/user';
 
 class UserService {
-  private getEndpoint(): string {
-    const organization = useAuthStore.getState().organization;
-    if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
-    }
-    return `/organizations/${organization.id}/users`;
-  }
-
-  private getApiService(): ApiService<User> {
-    return new ApiService<User>(this.getEndpoint());
-  }
-
   // Get all users
-  async getAll(params?: Record<string, any>): Promise<User[]> {
-    const apiService = this.getApiService();
-    return await apiService.getAll(params);
+  static async getAll(organizationId: number, params?: Record<string, any>): Promise<AxiosResponse<User[]>> {
+    return api.get(`/organizations/${organizationId}/users`, { params });
   }
 
   // Get user by ID
-  async getById(id: string): Promise<User> {
-    const apiService = this.getApiService();
-    return await apiService.getById(id);
+  static async getById(organizationId: number, userId: number): Promise<AxiosResponse<User>> {
+    return api.get(`/organizations/${organizationId}/users/${userId}`);
   }
 
   // Create user
-  async create(data: Omit<User, 'id'>): Promise<User> {
-    const apiService = this.getApiService();
-    return await apiService.create({ user: data } as any);
+  static async create(organizationId: number, data: UserCreateRequest): Promise<AxiosResponse<User>> {
+    return api.post(`/organizations/${organizationId}/users`, { user: data });
   }
 
   // Update user
-  async update(id: string, data: Partial<User>): Promise<User> {
-    const apiService = this.getApiService();
-    return await apiService.update(id, { user: data } as any);
+  static async update(organizationId: number, userId: number, data: Partial<UserCreateRequest>): Promise<AxiosResponse<User>> {
+    return api.put(`/organizations/${organizationId}/users/${userId}`, { user: data });
   }
 
   // Delete user
-  async delete(id: string): Promise<void> {
-    const apiService = this.getApiService();
-    return await apiService.delete(id);
+  static async delete(organizationId: number, userId: number): Promise<AxiosResponse<void>> {
+    return api.delete(`/organizations/${organizationId}/users/${userId}`);
   }
 
   // Get current user's profile
-  async getProfile(): Promise<User> {
-    const apiService = this.getApiService();
-    return await apiService.custom<User>('get', 'profile');
+  static async getProfile(organizationId: number): Promise<AxiosResponse<User>> {
+    return api.get(`/organizations/${organizationId}/users/profile`);
   }
 
   // Update current user's profile
-  async updateProfile(data: Partial<User>): Promise<User> {
-    const apiService = this.getApiService();
-    return await apiService.custom<User>('put', 'profile', { user: data });
+  static async updateProfile(organizationId: number, data: Partial<UserCreateRequest>): Promise<AxiosResponse<User>> {
+    return api.put(`/organizations/${organizationId}/users/profile`, { user: data });
   }
 
   // Change password
-  async changePassword(currentPassword: string, newPassword: string, passwordConfirmation: string): Promise<void> {
-    const apiService = this.getApiService();
-    return await apiService.custom<void>('post', 'change-password', {
+  static async changePassword(organizationId: number, currentPassword: string, newPassword: string, passwordConfirmation: string): Promise<AxiosResponse<void>> {
+    return api.post(`/organizations/${organizationId}/users/change-password`, {
       current_password: currentPassword,
       password: newPassword,
       password_confirmation: passwordConfirmation,
@@ -76,9 +48,9 @@ class UserService {
   }
 
   // Get users by role
-  async getByRole(role: string): Promise<User[]> {
-    return this.getAll({ role });
+  static async getByRole(organizationId: number, role: string): Promise<AxiosResponse<User[]>> {
+    return this.getAll(organizationId, { role });
   }
 }
 
-export default new UserService();
+export default UserService;

@@ -1,68 +1,68 @@
-import api from '@/lib/api';
+import  api  from '@/lib/api';
 import { setToken, removeToken } from '@/lib/auth';
-
-interface LoginCredentials {
-  email: string;
-  password: string;
-}
-
-interface RegisterData {
-  email: string;
-  password: string;
-  password_confirmation: string;
-  name?: string;
-}
-
-interface ResetPasswordData {
-  email: string;
-  password: string;
-  password_confirmation: string;
-  reset_token: string;
-}
-
-interface AuthResponse {
-  token: string;
-  user: {
-    id: string;
-    email: string;
-    name?: string;
-    role: string;
-  };
-}
+import type { 
+  LoginRequest, 
+  LoginResponse, 
+  RegisterRequest, 
+  RegisterResponse, 
+  ResetPasswordData, 
+  AuthResponse,
+  AuthUser,
+  AuthOrganization,
+  AuthLocation
+} from '@/types/auth';
 
 const AuthService = {
   // Login user
-  login: async (credentials: LoginCredentials) => {
+  login: async (email: string, password: string): Promise<LoginResponse> => {
     try {
-      const response = await api.post<AuthResponse>('/login', credentials);
-      setToken(response.data.token);
+      const response = await api.post<LoginResponse>('/login', { email, password });
+      const { token } = response.data;
+      setToken(token);
       return response.data;
-    } catch (error) {
-      throw error;
+    } catch (error: any) {
+      throw error.response?.data || { error: error.message };
     }
   },
 
-  // Register new user
-  register: async (data: RegisterData) => {
+  // Register new organization and user
+  register: async (
+    organizationData: { name: string },
+    userData: { name: string; email: string; password: string },
+    locationData: {
+      warehouse_address?: string;
+      warehouse_contact?: string;
+      shop_address?: string;
+      shop_contact?: string;
+    } = {}
+  ): Promise<RegisterResponse> => {
     try {
-      const response = await api.post<AuthResponse>('/register', data);
-      setToken(response.data.token);
+      const response = await api.post<RegisterResponse>('/register', {
+        organization: organizationData,
+        user: userData,
+        warehouse_address: locationData.warehouse_address,
+        warehouse_contact: locationData.warehouse_contact,
+        shop_address: locationData.shop_address,
+        shop_contact: locationData.shop_contact
+      });
+      const { token } = response.data;
+      setToken(token);
       return response.data;
-    } catch (error) {
-      throw error;
+    } catch (error: any) {
+      throw error.response?.data || { error: error.message };
     }
   },
 
-  // Logout user
-  logout: async () => {
-    try {
-      await api.delete('/logout');
-    } catch (error) {
-      // Continue with logout even if API call fails
-      console.error('Logout API call failed:', error);
-    } finally {
-      removeToken();
-    }
+  // Logout user and clear token
+  logout: (): void => {
+    localStorage.removeItem('authToken');
+    sessionStorage.removeItem('authToken');
+    removeToken();
+  },
+
+  // Check if user is authenticated
+  isAuthenticated: (): boolean => {
+    return !!(localStorage.getItem('authToken') || sessionStorage.getItem('authToken'));
   },
 
   // Request password reset
@@ -96,4 +96,4 @@ const AuthService = {
   },
 };
 
-export default AuthService;
+export { AuthService };

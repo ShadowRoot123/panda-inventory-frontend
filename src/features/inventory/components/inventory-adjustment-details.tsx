@@ -36,16 +36,16 @@ export default function InventoryAdjustmentDetails() {
   const isAdjusting = useAdjustmentAdjusting();
 
   const {
-    fetchAdjustmentById,
+    fetchAdjustment,
     adjustInventory,
     clearError,
   } = useInventoryAdjustmentStore();
 
   useEffect(() => {
     if (id) {
-      fetchAdjustmentById(id);
+      fetchAdjustment(id);
     }
-  }, [id, fetchAdjustmentById]);
+  }, [id, fetchAdjustment]);
 
   useEffect(() => {
     if (error) {

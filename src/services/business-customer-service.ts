@@ -1,109 +1,36 @@
-import ApiService from './api-service';
-import { useAuthStore } from '@/features/auth/stores/auth-store';
+import  api  from '@/lib/api';
+import type{ AxiosResponse } from 'axios';
+import type { BusinessCustomer, BusinessCustomerCreateRequest, BusinessCustomerFilters, BusinessCustomersResponse } from '@/types/customer';
 
-export interface BusinessCustomer {
-  id: string;
-  company_name: string;
-  contact_name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-  tin_number: string;
-  organization_id: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CreateBusinessCustomerRequest {
-  company_name: string;
-  contact_name: string;
-  phone_number: string;
-  email: string;
-  address: string;
-  tin_number: string;
-}
-
-export interface UpdateBusinessCustomerRequest {
-  company_name?: string;
-  contact_name?: string;
-  phone_number?: string;
-  email?: string;
-  address?: string;
-  tin_number?: string;
-}
-
-class BusinessCustomerService {
-  private getEndpoint(): string {
-    const organization = useAuthStore.getState().organization;
-    if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
-    }
-    return `/organizations/${organization.id}/business_customers`;
+export class BusinessCustomerService {
+  static async getAll(organizationId: number): Promise<BusinessCustomer[]> {
+    const response: AxiosResponse<BusinessCustomer[]> = await api.get(`/organizations/${organizationId}/business_customers`);
+    return response.data;
   }
 
-  private getApiService(): ApiService<BusinessCustomer> {
-    return new ApiService<BusinessCustomer>(this.getEndpoint());
+  static async getById(organizationId: number, businessCustomerId: number): Promise<BusinessCustomer> {
+    const response: AxiosResponse<BusinessCustomer> = await api.get(`/organizations/${organizationId}/business_customers/${businessCustomerId}`);
+    return response.data;
   }
 
-  // Get all business customers
-  async getBusinessCustomers(params?: Record<string, any>): Promise<BusinessCustomer[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll(params);
-    } catch (error) {
-      throw error;
-    }
+  static async create(organizationId: number, businessCustomerData: BusinessCustomerCreateRequest): Promise<BusinessCustomer> {
+    const response: AxiosResponse<BusinessCustomer> = await api.post(`/organizations/${organizationId}/business_customers`, {
+      business_customer: businessCustomerData
+    });
+    return response.data;
   }
 
-  // Get business customer by ID
-  async getBusinessCustomer(id: string): Promise<BusinessCustomer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getById(id);
-    } catch (error) {
-      throw error;
-    }
+  static async update(organizationId: number, businessCustomerId: number, businessCustomerData: Partial<BusinessCustomerCreateRequest>): Promise<BusinessCustomer> {
+    const response: AxiosResponse<BusinessCustomer> = await api.patch(`/organizations/${organizationId}/business_customers/${businessCustomerId}`, {
+      business_customer: businessCustomerData
+    });
+    return response.data;
   }
 
-  // Create new business customer
-  async createBusinessCustomer(data: CreateBusinessCustomerRequest): Promise<BusinessCustomer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.create({ business_customer: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Update business customer
-  async updateBusinessCustomer(id: string, data: UpdateBusinessCustomerRequest): Promise<BusinessCustomer> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.update(id, { business_customer: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Delete business customer
-  async deleteBusinessCustomer(id: string): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.delete(id);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Search business customers
-  async searchBusinessCustomers(query: string): Promise<BusinessCustomer[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll({ search: query });
-    } catch (error) {
-      throw error;
-    }
+  static async delete(organizationId: number, businessCustomerId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/business_customers/${businessCustomerId}`);
+    return true;
   }
 }
 
-export default new BusinessCustomerService();
+export default BusinessCustomerService;

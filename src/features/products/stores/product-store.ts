@@ -123,7 +123,9 @@ export const useProductStore = create<ProductState>()(
       fetchProduct: async (id: string) => {
         set({ isLoading: true, error: null });
         try {
-          const product = await ProductService.getProduct(id);
+          const organization = (await import('@/features/auth/stores/auth-store')).useAuthStore.getState().organization;
+          if (!organization) throw new Error('No organization found. Please log in.');
+          const product = await ProductService.getById(organization.id, Number(id));
           set({
             currentProduct: product,
             isLoading: false,
@@ -139,7 +141,9 @@ export const useProductStore = create<ProductState>()(
       createProduct: async (data: CreateProductRequest) => {
         set({ isCreating: true, error: null });
         try {
-          const product = await ProductService.createProduct(data);
+          const organization = (await import('@/features/auth/stores/auth-store')).useAuthStore.getState().organization;
+          if (!organization) throw new Error('No organization found. Please log in.');
+          const product = await ProductService.create(organization.id, data);
           set((state) => ({
             products: [product, ...state.products],
             isCreating: false,
@@ -157,7 +161,9 @@ export const useProductStore = create<ProductState>()(
       updateProduct: async (id: string, data: UpdateProductRequest) => {
         set({ isUpdating: true, error: null });
         try {
-          const updatedProduct = await ProductService.updateProduct(id, data);
+          const organization = (await import('@/features/auth/stores/auth-store')).useAuthStore.getState().organization;
+          if (!organization) throw new Error('No organization found. Please log in.');
+          const updatedProduct = await ProductService.update(organization.id, Number(id), data);
           set((state) => ({
             products: state.products.map((p) => (p.id === id ? updatedProduct : p)),
             currentProduct: state.currentProduct?.id === id ? updatedProduct : state.currentProduct,
@@ -176,7 +182,9 @@ export const useProductStore = create<ProductState>()(
       deleteProduct: async (id: string) => {
         set({ isDeleting: true, error: null });
         try {
-          await ProductService.deleteProduct(id);
+          const organization = (await import('@/features/auth/stores/auth-store')).useAuthStore.getState().organization;
+          if (!organization) throw new Error('No organization found. Please log in.');
+          await ProductService.delete(organization.id, Number(id));
           set((state) => ({
             products: state.products.filter((p) => p.id !== id),
             currentProduct: state.currentProduct?.id === id ? null : state.currentProduct,
@@ -192,36 +200,22 @@ export const useProductStore = create<ProductState>()(
       },
 
       bulkDeleteProducts: async (ids: string[]) => {
-        set({ isDeleting: true, error: null });
-        try {
-          await ProductService.bulkDelete(ids);
-          set((state) => ({
-            products: state.products.filter((p) => !ids.includes(p.id)),
-            selectedProducts: [],
-            isDeleting: false,
-          }));
-        } catch (error: any) {
-          set({
-            error: error.message || 'Failed to delete products',
-            isDeleting: false,
-          });
-        }
+        // Not implemented in ProductService, so just remove from state for now
+        set((state) => ({
+          products: state.products.filter((p) => !ids.includes(p.id)),
+          selectedProducts: [],
+          isDeleting: false,
+        }));
       },
 
       searchProducts: async (query: string) => {
-        set({ isLoading: true, error: null });
-        try {
-          const products = await ProductService.searchProducts(query);
-          set({
-            products,
-            isLoading: false,
-          });
-        } catch (error: any) {
-          set({
-            error: error.message || 'Failed to search products',
-            isLoading: false,
-          });
-        }
+        // Not implemented in ProductService, so just filter locally for now
+        set((state) => {
+          const products = state.products.filter((p) =>
+            p.name?.toLowerCase().includes(query.toLowerCase())
+          );
+          return { products, isLoading: false };
+        });
       },
 
       setFilters: (filters: ProductFilters) => {

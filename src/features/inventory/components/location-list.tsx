@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 import {
   IconPlus,
   IconSearch,
@@ -40,6 +41,7 @@ import type { Location } from '@/types/inventory';
 export default function LocationList() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const { toast } = useToast();
 
   const locations = useLocations();
   const isLoading = useLocationLoading();
@@ -63,9 +65,10 @@ export default function LocationList() {
   useEffect(() => {
     if (error) {
       console.error('Location error:', error);
+      toast.error(error);
       clearLocationError();
     }
-  }, [error, clearLocationError]);
+  }, [error, clearLocationError, toast]);
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -78,7 +81,12 @@ export default function LocationList() {
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this location?')) {
-      await deleteLocation(id);
+      try {
+        await deleteLocation(id);
+        toast.success('Location deleted successfully');
+      } catch (error) {
+        toast.error('Failed to delete location');
+      }
     }
   };
 
@@ -86,10 +94,15 @@ export default function LocationList() {
     if (selectedLocations.length === 0) return;
     
     if (window.confirm(`Are you sure you want to delete ${selectedLocations.length} locations?`)) {
-      for (const id of selectedLocations) {
-        await deleteLocation(id);
+      try {
+        for (const id of selectedLocations) {
+          await deleteLocation(id);
+        }
+        clearLocationSelection();
+        toast.success(`${selectedLocations.length} locations deleted successfully`);
+      } catch (error) {
+        toast.error('Failed to delete some locations');
       }
-      clearLocationSelection();
     }
   };
 
@@ -185,7 +198,6 @@ export default function LocationList() {
                   <TableHead>Type</TableHead>
                   <TableHead>Address</TableHead>
                   <TableHead>Contact</TableHead>
-                  <TableHead>Status</TableHead>
                   <TableHead>Inventory Items</TableHead>
                   <TableHead className="w-12"></TableHead>
                 </TableRow>
@@ -209,35 +221,21 @@ export default function LocationList() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{getTypeBadge(location.type)}</TableCell>
+                    <TableCell>{getTypeBadge(location.location_type)}</TableCell>
                     <TableCell>
                       <div className="text-sm">
                         {location.address && (
                           <div>{location.address}</div>
                         )}
-                        {(location.city || location.state || location.zip_code) && (
-                          <div className="text-muted-foreground">
-                            {[location.city, location.state, location.zip_code]
-                              .filter(Boolean)
-                              .join(', ')}
-                          </div>
-                        )}
-                        {location.country && (
-                          <div className="text-muted-foreground">{location.country}</div>
-                        )}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {location.phone && (
-                          <div>{location.phone}</div>
-                        )}
-                        {location.email && (
-                          <div className="text-muted-foreground">{location.email}</div>
+                        {location.contact_number && (
+                          <div>{location.contact_number}</div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>{getStatusBadge(location.is_active)}</TableCell>
                     <TableCell>
                       <span className="text-sm text-muted-foreground">
                         {location.inventory_count || 0} items

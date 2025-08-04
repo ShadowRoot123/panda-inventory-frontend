@@ -129,26 +129,6 @@ export default function Dashboard() {
           
         </div>
 
-        {/* Welcome Card */}
-        <Card className="mb-8 bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold mb-2">
-                  Welcome back, {user?.name || user?.email?.split('@')[0]}!
-                </h2>
-                <p className="text-blue-100 mb-1">Role: {user?.role}</p>
-                {organization && (
-                  <p className="text-blue-100">Organization: {organization.name}</p>
-                )}
-              </div>
-              <div className="hidden sm:block">
-                <Activity className="h-16 w-16 text-blue-200" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {statsData.map((stat, index) => {

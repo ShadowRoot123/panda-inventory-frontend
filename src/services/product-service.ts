@@ -1,122 +1,64 @@
-import ApiService from './api-service';
+import  api  from '@/lib/api';
+import type { AxiosResponse } from 'axios';
+import type { Product, CreateProductRequest, ProductFilters, ProductsResponse } from '@/types/product';
 import { useAuthStore } from '@/features/auth/stores/auth-store';
-import type { Product, CreateProductRequest, UpdateProductRequest, ProductFilters, ProductsResponse } from '@/types/product';
+
+interface PaginationParams {
+  page?: number;
+  limit?: number;
+}
 
 class ProductService {
-  private getEndpoint(): string {
+
+  /**
+   * Get products with filters (uses current organization from auth store)
+   */
+  static async getProducts(filters: ProductFilters = {}): Promise<Product[] | ProductsResponse> {
+    // Get current organization from auth store
     const organization = useAuthStore.getState().organization;
     if (!organization) {
-      throw new Error('No organization found. Please ensure you are logged in.');
+      throw new Error('No organization found. Please log in.');
     }
-    return `/organizations/${organization.id}/products`;
+
+    const response: AxiosResponse<Product[] | ProductsResponse> = await api.get(`/organizations/${organization.id}/products`, {
+      params: filters
+    });
+    return response.data;
   }
 
-  private getApiService(): ApiService<Product> {
-    return new ApiService<Product>(this.getEndpoint());
+  /**
+   * Get all products for an organization
+   */
+  static async getAll(organizationId: number, params: PaginationParams = {}): Promise<Product[]> {
+    const response: AxiosResponse<Product[]> = await api.get(`/organizations/${organizationId}/products`, {
+      params
+    });
+    return response.data;
   }
 
-  // Get products with filters and pagination
-  async getProducts(filters?: ProductFilters): Promise<ProductsResponse> {
-    try {
-      const apiService = this.getApiService();
-      const response = await apiService.custom<ProductsResponse>('get', '', filters);
-      return response;
-    } catch (error) {
-      throw error;
-    }
+  static async getById(organizationId: number, productId: number): Promise<Product> {
+    const response: AxiosResponse<Product> = await api.get(`/organizations/${organizationId}/products/${productId}`);
+    return response.data;
   }
 
-  // Get all products (simple list)
-  async getAllProducts(): Promise<Product[]> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getAll();
-    } catch (error) {
-      throw error;
-    }
+  static async create(organizationId: number, productData: CreateProductRequest): Promise<Product> {
+    const response: AxiosResponse<Product> = await api.post(`/organizations/${organizationId}/products`, {
+      product: productData
+    });
+    return response.data;
   }
 
-  // Get product by ID
-  async getProduct(id: string): Promise<Product> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.getById(id);
-    } catch (error) {
-      throw error;
-    }
+  static async update(organizationId: number, productId: number, productData: Partial<CreateProductRequest>): Promise<Product> {
+    const response: AxiosResponse<Product> = await api.patch(`/organizations/${organizationId}/products/${productId}`, {
+      product: productData
+    });
+    return response.data;
   }
 
-  // Create new product
-  async createProduct(data: CreateProductRequest): Promise<Product> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.create({ product: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Update product
-  async updateProduct(id: string, data: UpdateProductRequest): Promise<Product> {
-    try {
-      const apiService = this.getApiService();
-      return await apiService.update(id, { product: data } as any);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Delete product
-  async deleteProduct(id: string): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.delete(id);
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Search products
-  async searchProducts(query: string): Promise<Product[]> {
-    try {
-      const apiService = this.getApiService();
-      const response = await apiService.custom<Product[]>('get', '/search', { q: query });
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Get products by group
-  async getProductsByGroup(groupId: string): Promise<Product[]> {
-    try {
-      const apiService = this.getApiService();
-      const response = await apiService.custom<Product[]>('get', `/group/${groupId}`);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  // Bulk operations
-  async bulkDelete(ids: string[]): Promise<void> {
-    try {
-      const apiService = this.getApiService();
-      await apiService.custom<void>('post', '/bulk-delete', { ids });
-    } catch (error) {
-      throw error;
-    }
-  }
-
-  async bulkUpdate(updates: Array<{ id: string; data: UpdateProductRequest }>): Promise<Product[]> {
-    try {
-      const apiService = this.getApiService();
-      const response = await apiService.custom<Product[]>('post', '/bulk-update', { updates });
-      return response;
-    } catch (error) {
-      throw error;
-    }
+  static async delete(organizationId: number, productId: number): Promise<boolean> {
+    await api.delete(`/organizations/${organizationId}/products/${productId}`);
+    return true;
   }
 }
 
-export default new ProductService();
+export default ProductService;

@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import AuthService from '@/services/auth-service';
-import { OrganizationService, type Organization } from '@/services/organization-service';
+import { AuthService } from '@/services/auth-service';
+import { OrganizationService } from '@/services/organization-service';
+import type { Organization } from '@/types';
 
 interface User {
   id: string;
@@ -45,21 +46,19 @@ export const useAuthStore = create<AuthState>()(
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await AuthService.login({ email, password });
+          const response = await AuthService.login(email, password);
           const user = response.user;
-          
-          set({ 
-            user, 
-            isAuthenticated: true, 
-            isLoading: false 
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false
           });
-
-          // Fetch organization data after successful login
+          // Fetch organization after successful login
           await get().fetchUserOrganization();
         } catch (error: any) {
-          set({ 
-            error: error.response?.data?.message || 'Login failed', 
-            isLoading: false 
+          set({
+            error: error.response?.data?.message || 'Login failed',
+            isLoading: false
           });
           throw error;
         }
@@ -80,16 +79,12 @@ export const useAuthStore = create<AuthState>()(
 
       fetchCurrentUser: async () => {
         set({ isLoading: true, error: null });
-        try {
-          const user = await AuthService.getCurrentUser();
-          set({ 
-            user, 
-            isAuthenticated: true, 
-            isLoading: false 
-          });
-        } catch (error: any) {
-          set({ 
-            error: error.response?.data?.message || 'Failed to fetch user', 
+        const user = get().user;
+        if (user) {
+          set({ isLoading: false, isAuthenticated: true });
+        } else {
+          set({
+            error: 'No user found in store',
             isLoading: false,
             isAuthenticated: false,
             user: null
