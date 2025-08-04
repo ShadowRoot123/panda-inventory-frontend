@@ -132,18 +132,6 @@ export default function LocationList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Locations</h1>
-          <p className="text-muted-foreground">
-            Manage warehouse and storage locations
-          </p>
-        </div>
-        <Button onClick={() => navigate('/inventory/locations/new')}>
-          <IconPlus className="mr-2 h-4 w-4" />
-          New Location
-        </Button>
-      </div>
 
       <Card>
         <CardHeader>

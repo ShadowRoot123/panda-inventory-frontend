@@ -5,6 +5,7 @@ import {
   IconAdjustments,
   IconSettings,
   IconMapPin,
+  IconReceipt,
 } from '@tabler/icons-react'
 import { Command } from 'lucide-react'
 import { type SidebarData } from '../types'
@@ -65,6 +66,20 @@ export const getSidebarData = (language: Language): SidebarData => ({
             {
               title: 'Locations',
               url: '/inventory/locations',
+            },
+          ],
+        },
+        {
+          title: 'Point of Sale',
+          icon: IconReceipt,
+          items: [
+            {
+              title: 'POS Terminal',
+              url: '/pos',
+            },
+            {
+              title: 'Orders',
+              url: '/pos/orders',
             },
           ],
         },

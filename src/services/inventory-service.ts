@@ -50,16 +50,12 @@ class InventoryService {
 
   async createInventory(data: CreateInventoryRequest): Promise<Inventory> {
     const orgId = this.getOrgId();
-    return apiService.post<Inventory>(`/organizations/${orgId}/inventories`, {
-      inventory: data
-    });
+    return apiService.post<Inventory>(`/organizations/${orgId}/inventories`, { inventory: data });
   }
 
   async updateInventory(id: string, data: UpdateInventoryRequest): Promise<Inventory> {
     const orgId = this.getOrgId();
-    return apiService.put<Inventory>(`/organizations/${orgId}/inventories/${id}`, {
-      inventory: data
-    });
+    return apiService.put<Inventory>(`/organizations/${orgId}/inventories/${id}`, { inventory: data });
   }
 
   async deleteInventory(id: string): Promise<void> {
@@ -143,16 +139,12 @@ class InventoryService {
 
   async createLocation(data: CreateLocationRequest): Promise<Location> {
     const orgId = this.getOrgId();
-    return apiService.post<Location>(`/organizations/${orgId}/locations`, {
-      location: data
-    });
+    return apiService.post<Location>(`/organizations/${orgId}/locations`, { location: data });
   }
 
   async updateLocation(id: string, data: UpdateLocationRequest): Promise<Location> {
     const orgId = this.getOrgId();
-    return apiService.put<Location>(`/organizations/${orgId}/locations/${id}`, {
-      inventory: data
-    });
+    return apiService.put<Location>(`/organizations/${orgId}/locations/${id}`, { location: data });
   }
 
   async deleteLocation(id: string): Promise<void> {

@@ -11,7 +11,7 @@ const organizationApi = new ApiService<Organization>('/organizations');
 
 export const OrganizationService = {
   create: async (name: string): Promise<Organization> => {
-    return organizationApi.create({ name } as Omit<Organization, 'id'>);
+    return organizationApi.create({ organization: { name } } as any);
   },
   getAll: async (): Promise<Organization[]> => {
     return organizationApi.getAll();
@@ -20,7 +20,7 @@ export const OrganizationService = {
     return organizationApi.getById(id);
   },
   update: async (id: string, name: string): Promise<Organization> => {
-    return organizationApi.update(id, { name });
+    return organizationApi.update(id, { organization: { name } } as any);
   },
   delete: async (id: string): Promise<void> => {
     return organizationApi.delete(id);

@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { handleApiError } from '@/lib/error-handler';
 import {
   useInventoryStore,
   useCurrentInventory,
@@ -110,11 +111,7 @@ export default function InventoryForm({ mode }: InventoryFormProps) {
 
   useEffect(() => {
     if (error) {
-      toast({
-        title: 'Error',
-        description: error,
-        variant: 'destructive',
-      });
+      handleApiError(error, 'An inventory error occurred');
       clearInventoryError();
     }
   }, [error, toast, clearInventoryError]);
@@ -124,24 +121,18 @@ export default function InventoryForm({ mode }: InventoryFormProps) {
       if (mode === 'create') {
         const inventory = await createInventory(data as CreateInventoryRequest);
         if (inventory) {
-          toast({
-            title: 'Success',
-            description: 'Inventory item created successfully',
-          });
+          toast.success('Inventory item created successfully');
           navigate('/inventory');
         }
       } else if (mode === 'edit' && id) {
         const inventory = await updateInventory(id, data as UpdateInventoryRequest);
         if (inventory) {
-          toast({
-            title: 'Success',
-            description: 'Inventory item updated successfully',
-          });
+          toast.success('Inventory item updated successfully');
           navigate('/inventory');
         }
       }
     } catch (error) {
-      console.error('Form submission error:', error);
+      handleApiError(error, 'Failed to save inventory item');
     }
   };
 

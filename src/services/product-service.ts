@@ -50,7 +50,7 @@ class ProductService {
   async createProduct(data: CreateProductRequest): Promise<Product> {
     try {
       const apiService = this.getApiService();
-      return await apiService.create(data as Omit<Product, 'id'>);
+      return await apiService.create({ product: data } as any);
     } catch (error) {
       throw error;
     }
@@ -60,7 +60,7 @@ class ProductService {
   async updateProduct(id: string, data: UpdateProductRequest): Promise<Product> {
     try {
       const apiService = this.getApiService();
-      return await apiService.update(id, data);
+      return await apiService.update(id, { product: data } as any);
     } catch (error) {
       throw error;
     }

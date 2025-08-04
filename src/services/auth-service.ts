@@ -45,7 +45,7 @@ const AuthService = {
   // Register new user
   register: async (data: RegisterData) => {
     try {
-      const response = await api.post<AuthResponse>('/auth/register', data);
+      const response = await api.post<AuthResponse>('/register', data);
       setToken(response.data.token);
       return response.data;
     } catch (error) {
@@ -54,8 +54,15 @@ const AuthService = {
   },
 
   // Logout user
-  logout: () => {
-    removeToken();
+  logout: async () => {
+    try {
+      await api.delete('/logout');
+    } catch (error) {
+      // Continue with logout even if API call fails
+      console.error('Logout API call failed:', error);
+    } finally {
+      removeToken();
+    }
   },
 
   // Request password reset

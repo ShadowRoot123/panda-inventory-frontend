@@ -1,64 +1,73 @@
-import { useState, useCallback } from 'react'
+import { toast as sonnerToast } from 'sonner';
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info'
+export interface ToastOptions {
+  title?: string;
+  description?: string;
+  duration?: number;
+}
 
 export interface Toast {
-  id: string
-  type: ToastType
-  title: string
-  message?: string
-  duration?: number
+  success: (message: string, options?: ToastOptions) => void;
+  error: (message: string, options?: ToastOptions) => void;
+  warning: (message: string, options?: ToastOptions) => void;
+  info: (message: string, options?: ToastOptions) => void;
 }
 
-interface ToastState {
-  toasts: Toast[]
+export function useToast(): { toast: Toast } {
+  const toast: Toast = {
+    success: (message: string, options?: ToastOptions) => {
+      sonnerToast.success(message, {
+        description: options?.description,
+        duration: options?.duration || 5000,
+      });
+    },
+    error: (message: string, options?: ToastOptions) => {
+      sonnerToast.error(message, {
+        description: options?.description,
+        duration: options?.duration || 5000,
+      });
+    },
+    warning: (message: string, options?: ToastOptions) => {
+      sonnerToast.warning(message, {
+        description: options?.description,
+        duration: options?.duration || 5000,
+      });
+    },
+    info: (message: string, options?: ToastOptions) => {
+      sonnerToast.info(message, {
+        description: options?.description,
+        duration: options?.duration || 5000,
+      });
+    },
+  };
+
+  return { toast };
 }
 
-export const useToast = () => {
-  const [state, setState] = useState<ToastState>({ toasts: [] })
-
-  const addToast = useCallback((toast: Omit<Toast, 'id'>) => {
-    const id = Math.random().toString(36).substr(2, 9)
-    const newToast: Toast = {
-      id,
-      duration: 5000, // Default 5 seconds
-      ...toast,
-    }
-
-    setState((prev) => ({
-      toasts: [...prev.toasts, newToast],
-    }))
-
-    // Auto remove toast after duration
-    if (newToast.duration && newToast.duration > 0) {
-      setTimeout(() => {
-        removeToast(id)
-      }, newToast.duration)
-    }
-
-    return id
-  }, [])
-
-  const removeToast = useCallback((id: string) => {
-    setState((prev) => ({
-      toasts: prev.toasts.filter((toast) => toast.id !== id),
-    }))
-  }, [])
-
-  const toast = {
-    success: (title: string, message?: string, duration?: number) =>
-      addToast({ type: 'success', title, message, duration }),
-    error: (title: string, message?: string, duration?: number) =>
-      addToast({ type: 'error', title, message, duration }),
-    warning: (title: string, message?: string, duration?: number) =>
-      addToast({ type: 'warning', title, message, duration }),
-    info: (title: string, message?: string, duration?: number) =>
-      addToast({ type: 'info', title, message, duration }),
-  }
-
-  return {
-    toasts: state.toasts,
-    toast,
-    removeToast,
-  }
-}
+// Export the toast function directly for convenience
+export const toast = {
+  success: (message: string, options?: ToastOptions) => {
+    sonnerToast.success(message, {
+      description: options?.description,
+      duration: options?.duration || 5000,
+    });
+  },
+  error: (message: string, options?: ToastOptions) => {
+    sonnerToast.error(message, {
+      description: options?.description,
+      duration: options?.duration || 5000,
+    });
+  },
+  warning: (message: string, options?: ToastOptions) => {
+    sonnerToast.warning(message, {
+      description: options?.description,
+      duration: options?.duration || 5000,
+    });
+  },
+  info: (message: string, options?: ToastOptions) => {
+    sonnerToast.info(message, {
+      description: options?.description,
+      duration: options?.duration || 5000,
+    });
+  },
+};

@@ -34,6 +34,12 @@ import MaintenanceError from '../features/errors/maintenance-error'
 // Settings
 import Settings from '../features/settings'
 
+// POS pages
+import POSPage from '../pages/pos/pos'
+import OrdersPage from '../pages/pos/orders'
+import OrderDetailsPage from '../pages/pos/order-details'
+import OrderFormPage from '../pages/pos/order-form'
+
 export function AppRouter() {
   return (
     <Routes>
@@ -85,6 +91,13 @@ export function AppRouter() {
           <Route path="/inventory/locations" element={<LocationsPage />} />
           <Route path="/inventory/locations/new" element={<LocationFormPage />} />
           <Route path="/inventory/locations/:id/edit" element={<LocationFormPage />} />
+          
+          {/* POS routes */}
+          <Route path="/pos" element={<POSPage />} />
+          <Route path="/pos/orders" element={<OrdersPage />} />
+          <Route path="/pos/orders/new" element={<OrderFormPage />} />
+          <Route path="/pos/orders/:id" element={<OrderDetailsPage />} />
+          <Route path="/pos/orders/:id/edit" element={<OrderFormPage />} />
           
           {/* Settings routes */}
           <Route path="/settings" element={<Settings />} />

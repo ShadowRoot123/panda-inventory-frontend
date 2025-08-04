@@ -50,7 +50,7 @@ class ProductGroupService {
   async createProductGroup(data: CreateProductGroupRequest): Promise<ProductGroup> {
     try {
       const apiService = this.getApiService();
-      return await apiService.create(data as Omit<ProductGroup, 'id'>);
+      return await apiService.create({ product_group: data } as any);
     } catch (error) {
       throw error;
     }
@@ -60,7 +60,7 @@ class ProductGroupService {
   async updateProductGroup(id: string, data: UpdateProductGroupRequest): Promise<ProductGroup> {
     try {
       const apiService = this.getApiService();
-      return await apiService.update(id, data);
+      return await apiService.update(id, { product_group: data } as any);
     } catch (error) {
       throw error;
     }

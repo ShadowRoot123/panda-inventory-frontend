@@ -83,7 +83,9 @@ export default function ProductGroupsList() {
 
   useEffect(() => {
     if (error) {
-      toast.error('Error', error);
+      toast.error("Error", {
+        description: error,
+      });
       clearError();
     }
   }, [error, toast, clearError]);
@@ -102,22 +104,22 @@ export default function ProductGroupsList() {
 
     try {
       await deleteProductGroup(productGroupToDelete.id);
-      toast.success('Success', 'Product group deleted successfully');
+      toast.success("Product group deleted successfully");
       setDeleteDialogOpen(false);
       setProductGroupToDelete(null);
     } catch (err) {
-      toast.error('Error', 'Failed to delete product group');
+      toast.error("Failed to delete product group");
     }
   };
 
   const handleBulkDelete = async () => {
     try {
       await bulkDeleteProductGroups(selectedProductGroups);
-      toast.success('Success', `${selectedProductGroups.length} product groups deleted successfully`);
+      toast.success(`${selectedProductGroups.length} product groups deleted successfully`);
       clearSelection();
       setBulkDeleteDialogOpen(false);
     } catch (err) {
-      toast.error('Error', 'Failed to delete product groups');
+      toast.error("Failed to delete product groups");
     }
   };
 

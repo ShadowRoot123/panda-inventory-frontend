@@ -56,10 +56,10 @@ export default function ProductGroupDetail() {
 
     try {
       await deleteProductGroup(id);
-      toast.success('Success', 'Product group deleted successfully');
+      toast.success('Product group deleted successfully');
       navigate('/product-groups');
     } catch (error) {
-      toast.error('Error', 'Failed to delete product group');
+      toast.error('Failed to delete product group');
     }
   };
 

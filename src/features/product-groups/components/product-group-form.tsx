@@ -133,14 +133,14 @@ export default function ProductGroupForm({ mode, productGroupId }: ProductGroupF
     try {
       if (mode === 'create') {
         await createProductGroup(payload as CreateProductGroupRequest);
-        toast.success('Success', 'Product group created successfully');
+        toast.success('Product group created successfully');
       } else if (mode === 'edit' && productGroupId) {
         await updateProductGroup(productGroupId, payload as UpdateProductGroupRequest);
-        toast.success('Success', 'Product group updated successfully');
+        toast.success('Product group updated successfully');
       }
       navigate('/product-groups');
     } catch (err) {
-      toast.error('Error', 'Failed to save product group');
+      toast.error('Failed to save product group');
     } finally {
       setIsSubmitting(false);
     }

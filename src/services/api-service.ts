@@ -10,18 +10,6 @@ type Entity = {
 
 // Base API service for CRUD operations
 export default class ApiService<T extends Entity> {
-  static get<T>(url: string): import("../types/inventory").InventoryResponse | import("../types/inventory").Inventory[] | PromiseLike<import("../types/inventory").InventoryResponse | import("../types/inventory").Inventory[]> {
-    throw new Error('Method not implemented.');
-  }
-  static post<T>(arg0: string, arg1: { inventory: CreateInventoryRequest; }): import("../types/inventory").Inventory | PromiseLike<import("../types/inventory").Inventory> {
-    throw new Error('Method not implemented.');
-  }
-  static put<T>(arg0: string, arg1: { inventory: UpdateInventoryRequest; }): import("../types/inventory").Inventory | PromiseLike<import("../types/inventory").Inventory> {
-    throw new Error('Method not implemented.');
-  }
-  static delete(arg0: string): void | PromiseLike<void> {
-    throw new Error('Method not implemented.');
-  }
   private endpoint: string;
 
   constructor(endpoint: string) {

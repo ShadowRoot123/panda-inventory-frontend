@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { handleApiError } from '@/lib/error-handler';
 import {
   useProductStore,
   useCurrentProduct,
@@ -188,12 +189,9 @@ export default function ProductForm({ mode }: ProductFormProps) {
           await createInventory(inventoryData);
         }
         
-        toast({
-          title: 'Success',
-          description: data.create_inventory 
-            ? 'Product and inventory created successfully'
-            : 'Product created successfully',
-        });
+        toast.success(data.create_inventory 
+          ? 'Product and inventory created successfully'
+          : 'Product created successfully');
       } else if (mode === 'edit' && id) {
         const productData: UpdateProductRequest = {
           name: data.name,
@@ -209,18 +207,11 @@ export default function ProductForm({ mode }: ProductFormProps) {
           variant_type: data.variant_type || undefined,
         };
         await updateProduct(id, productData);
-        toast({
-          title: 'Success',
-          description: 'Product updated successfully',
-        });
+        toast.success('Product updated successfully');
       }
       navigate('/products');
     } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to save product',
-        variant: 'destructive',
-      });
+      handleApiError(error, 'Failed to save product');
     }
   };
 
